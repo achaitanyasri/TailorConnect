@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Availability</title>
+</head>
+<body>
+
+<h1>Date Availability</h1>
+
+<p>Date: {{ selected_date }}</p>
+
+<p>Orders already booked: {{ count }}</p>
+
+{% if count >= 5 %}
+    <h2 style="color:red;">
+        Busy Day
+    </h2>
+{% else %}
+    <h2 style="color:green;">
+        Available
+    </h2>
+{% endif %}
+
+<a href="/new-order">
+    Continue Creating Order
+</a>
+
+</body>
+</html>

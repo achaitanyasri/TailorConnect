@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders</title>
+</head>
+<body>
+
+<h1>Orders</h1>
+
+<a href="/new-order">
+    Create Order
+</a>
+
+<hr>
+
+{% with messages = get_flashed_messages() %}
+    {% if messages %}
+        {% for message in messages %}
+            <p style="color:red;">
+                {{ message }}
+            </p>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+{% for order in orders %}
+
+<h3>{{ order.customer_name }}</h3>
+
+<p>Phone: {{ order.phone }}</p>
+
+<p>Dress: {{ order.dress_type }}</p>
+
+<p>Delivery: {{ order.delivery_date }}</p>
+
+<p>Amount: ₹{{ order.amount }}</p>
+<p>Advance: ₹{{ order.advance_paid }}</p>
+<p>Balance: ₹{{ order.amount - order.advance_paid }}</p>
+
+<p>Notes: {{ order.notes }}</p>
+
+<p>Bust: {{ order.bust }}</p>
+<p>Waist: {{ order.waist }}</p>
+<p>Hip: {{ order.hip }}</p>
+<p>Shoulder: {{ order.shoulder }}</p>
+
+<a href="/edit-order/{{ order.id }}">
+    Edit Order
+</a>&emsp;
+
+
+<a href="/delete-order/{{ order.id }}">
+    Delete
+</a>
+
+<p>Status: {{ order.status }}</p>
+
+<a href="/update-status/{{ order.id }}/Pending">
+    Pending
+</a>
+
+|
+
+<a href="/update-status/{{ order.id }}/Cutting">
+    Cutting
+</a>
+
+|
+
+<a href="/update-status/{{ order.id }}/Stitching">
+    Stitching
+</a>
+
+|
+
+<a href="/update-status/{{ order.id }}/Ready">
+    Ready
+</a>
+
+|
+
+<a href="/update-status/{{ order.id }}/Delivered">
+    Delivered
+</a>
+
+
+<hr>
+
+{% endfor %}
+
+</body>
+</html>

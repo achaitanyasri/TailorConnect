@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Order</title>
+</head>
+<body>
+
+<h1>Edit Order</h1>
+
+<form method="POST">
+
+    <label for="customer_name">Customer Name</label>
+    <input id="customer_name"
+           type="text"
+           name="customer_name"
+           value="{{ order.customer_name }}"
+           required>
+
+    <br><br>
+
+    <label for="phone">Phone</label>
+    <input id="phone"
+           type="text"
+           name="phone"
+           value="{{ order.phone }}"
+           required>
+
+    <br><br>
+
+    <label for="dress_type">Dress Type</label>
+    <input id="dress_type"
+           type="text"
+           name="dress_type"
+           value="{{ order.dress_type }}"
+           required>
+
+    <br><br>
+
+    <label for="bust">Bust</label>
+    <input id="bust"
+           type="number"
+           step="0.1"
+           name="bust"
+           value="{{ order.bust }}"
+           required>
+
+    <br><br>
+
+    <label for="waist">Waist</label>
+    <input id="waist"
+           type="number"
+           step="0.1"
+           name="waist"
+           value="{{ order.waist }}"
+           required>
+
+    <br><br>
+
+    <label for="hip">Hip</label>
+    <input id="hip"
+           type="number"
+           step="0.1"
+           name="hip"
+           value="{{ order.hip }}"
+           required>
+
+    <br><br>
+
+    <label for="shoulder">Shoulder</label>
+    <input id="shoulder"
+           type="number"
+           step="0.1"
+           name="shoulder"
+           value="{{ order.shoulder }}"
+           required>
+
+    <br><br>
+
+    <label for="delivery_date">Delivery Date</label>
+    <input id="delivery_date"
+           type="date"
+           name="delivery_date"
+           value="{{ order.delivery_date }}"
+           required>
+
+    <br><br>
+
+    <label for="amount">Amount</label>
+    <input id="amount"
+           type="number"
+           name="amount"
+           value="{{ order.amount }}"
+           required>
+
+    <br><br>
+
+    <label for="advance_paid">Advance Paid</label>
+    <input id="advance_paid"
+           type="number"
+           name="advance_paid"
+           value="{{ order.advance_paid }}"
+           required>
+
+    <br><br>
+
+    <label for="notes">Notes</label>
+    <textarea id="notes" name="notes">{{ order.notes }}</textarea>
+
+    <br><br>
+
+    <button type="submit">
+        Update Order
+    </button>
+
+</form>
+
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tailor Dashboard</title>
+</head>
+<body>
+
+<h1>Tailor Dashboard</h1>
+
+<h3>Orders Due Today: {{ due_today }}</h3>
+
+<h3>Orders Due Tomorrow: {{ due_tomorrow }}</h3>
+
+<h3>Overdue Orders: {{ overdue }}</h3>
+
+<h3>Total Orders: {{ total }}</h3>
+
+<hr>
+
+<a href="/new-order">
+    Create New Order
+</a>
+
+<br><br>
+
+<a href="/orders">
+    View Orders
+</a>
+
+</body>
+</html>
