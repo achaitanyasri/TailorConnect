@@ -1,7 +1,10 @@
 import os
 from dotenv import load_dotenv
+from functools import wraps
 from flask import Flask, render_template, request, redirect, flash
 from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
+from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime, timedelta
 
 load_dotenv()
@@ -16,8 +19,11 @@ if not app.config['SECRET_KEY']:
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///tailorbox.db'
 
 db = SQLAlchemy(app)
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = 'login'
 
-class User(db.Model):
+class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
     name = db.Column(db.String(100), nullable=False)
@@ -29,6 +35,24 @@ class User(db.Model):
     password = db.Column(db.String(100), nullable=False)
 
     role = db.Column(db.String(20), nullable=False)
+
+@login_manager.user_loader
+def load_user(user_id):
+    return db.session.get(User, int(user_id))
+
+def tailor_required(function):
+
+    @wraps(function)
+    @login_required
+    def decorated_function(*args, **kwargs):
+
+        if current_user.role != 'tailor':
+            flash('Access denied. Tailor account required.')
+            return redirect('/customer')
+
+        return function(*args, **kwargs)
+
+    return decorated_function
 
 class Order(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -57,58 +81,69 @@ class Order(db.Model):
 def home():
     return render_template('index.html')
 
+
 @app.route('/register', methods=['GET', 'POST'])
 def register():
 
     if request.method == 'POST':
 
-        name = request.form['name']
-        phone = request.form['phone']
-        email = request.form['email']
+        name = request.form['name'].strip()
+        phone = request.form['phone'].strip()
+        email = request.form['email'].strip().lower()
         password = request.form['password']
         role = request.form['role']
+
+        if role not in ['customer', 'tailor']:
+            flash('Invalid account type.')
+            return redirect('/register')
+
+        if User.query.filter_by(email=email).first():
+            flash('An account with this email already exists.')
+            return redirect('/register')
 
         user = User(
             name=name,
             phone=phone,
             email=email,
-            password=password,
+            password=generate_password_hash(password),
             role=role
         )
 
         db.session.add(user)
         db.session.commit()
 
-        return redirect('/')
+        flash('Registration successful. Please log in.')
+        return redirect('/login')
 
     return render_template('register.html')
 
-@app.route('/users')
-def users():
 
-    all_users = User.query.all()
+#@app.route('/users')
+#def users():
+#
+#    all_users = User.query.all()
+#
+#    result = ""
+#
+#    for user in all_users:
+#        result += f"{user.name} - {user.email} - {user.role}<br>"
+#
+#    return result
 
-    result = ""
-
-    for user in all_users:
-        result += f"{user.name} - {user.email} - {user.role}<br>"
-
-    return result
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
 
     if request.method == 'POST':
 
-        email = request.form['email']
+        email = request.form['email'].strip().lower()
         password = request.form['password']
 
-        user = User.query.filter_by(
-            email=email,
-            password=password
-        ).first()
+        user = User.query.filter_by(email=email).first()
 
-        if user:
+        if user and check_password_hash(user.password, password):
+
+            login_user(user)
 
             if user.role == 'customer':
                 return redirect('/customer')
@@ -116,19 +151,39 @@ def login():
             elif user.role == 'tailor':
                 return redirect('/tailor')
 
-        return "Invalid Email or Password"
+        flash('Invalid email or password.')
+        return redirect('/login')
 
     return render_template('login.html')
 
+@app.route('/logout', methods=['POST'])
+@login_required
+def logout():
+
+    logout_user()
+    flash('You have been logged out successfully.')
+
+    return redirect('/login')
+
 @app.route('/customer')
+@login_required
 def customer_dashboard():
+
+    if current_user.role != 'customer':
+        flash('Access denied. Customer account required.')
+        return redirect('/tailor')
+
     return render_template('customer_dashboard.html')
 
 @app.route('/tailor')
+@login_required
 def tailor_dashboard():
 
-    today = datetime.today().date()
+    if current_user.role != 'tailor':
+        flash('Access denied. Tailor account required.')
+        return redirect('/customer')
 
+    today = datetime.today().date()
     tomorrow = today + timedelta(days=1)
 
     all_orders = Order.query.all()
@@ -136,8 +191,17 @@ def tailor_dashboard():
     due_today = 0
     due_tomorrow = 0
     overdue = 0
+    pending_orders = 0
+    delivered_orders = 0
 
     for order in all_orders:
+
+        if order.status == 'Delivered':
+            delivered_orders += 1
+            continue
+
+        if order.status == 'Pending':
+            pending_orders += 1
 
         order_date = datetime.strptime(
             order.delivery_date,
@@ -158,10 +222,13 @@ def tailor_dashboard():
         due_today=due_today,
         due_tomorrow=due_tomorrow,
         overdue=overdue,
+        pending_orders=pending_orders,
+        delivered_orders=delivered_orders,
         total=len(all_orders)
     )
 
 @app.route('/new-order', methods=['GET', 'POST'])
+@tailor_required
 def new_order():
     warning = ""
 
@@ -188,6 +255,7 @@ def new_order():
     return render_template('new_order.html')
 
 @app.route('/check-date', methods=['POST'])
+@tailor_required
 def check_date():
 
     selected_date = request.form['delivery_date']
@@ -204,6 +272,7 @@ def check_date():
     
 
 @app.route('/orders')
+@tailor_required
 def orders():
 
     all_orders = Order.query.all()
@@ -213,18 +282,34 @@ def orders():
         orders=all_orders
     )
 
-@app.route('/update-status/<int:order_id>/<status>')
+
+@app.route('/update-status/<int:order_id>/<status>', methods=['POST'])
+@tailor_required
 def update_status(order_id, status):
 
-    order = Order.query.get(order_id)
+    allowed_statuses = [
+        'Pending',
+        'Cutting',
+        'Stitching',
+        'Ready',
+        'Delivered'
+    ]
+
+    if status not in allowed_statuses:
+        flash('Invalid order status.')
+        return redirect('/orders')
+
+    order = Order.query.get_or_404(order_id)
 
     order.status = status
-
     db.session.commit()
 
+    flash('Order status updated successfully.')
     return redirect('/orders')
 
+
 @app.route('/edit-order/<int:order_id>', methods=['GET', 'POST'])
+@tailor_required
 def edit_order(order_id):
 
     order = Order.query.get_or_404(order_id)
@@ -256,15 +341,16 @@ def edit_order(order_id):
         order=order
     )
 
-@app.route('/delete-order/<int:order_id>')
+@app.route('/delete-order/<int:order_id>', methods=['POST'])
+@tailor_required
 def delete_order(order_id):
 
     order = Order.query.get_or_404(order_id)
 
     db.session.delete(order)
-
     db.session.commit()
 
+    flash('Order deleted successfully.')
     return redirect('/orders')
 
 if __name__ == '__main__':
