@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Shopping Cart | TailorConnect</title>
+</head>
+<body>
+
+    <h1>Shopping Cart</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p style="color: green;">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <a href="/products">Continue Shopping</a> |
+    <a href="/supply-orders">My Supply Orders</a>
+
+    {% if items %}
+
+        <table border="1" cellpadding="10">
+            <tr>
+                <th>Product</th>
+                <th>Unit Price</th>
+                <th>Quantity</th>
+                <th>Subtotal</th>
+                <th>Action</th>
+            </tr>
+
+            {% for item in items %}
+            <tr>
+                <td>{{ item.product.name }}</td>
+
+                <td>
+                    ₹{{ "%.2f"|format(item.product.price) }}
+                </td>
+
+                <td>
+                    <form action="/update-cart/{{ item.product.id }}" method="POST">
+                        <input
+                            type="number"
+                            name="quantity"
+                            value="{{ item.quantity }}"
+                            min="1"
+                            max="{{ item.product.stock }}"
+                            required
+                        >
+                        <button type="submit">Update</button>
+                    </form>
+                </td>
+
+                <td>
+                    ₹{{ "%.2f"|format(item.subtotal) }}
+                </td>
+
+                <td>
+                    <form action="/remove-from-cart/{{ item.product.id }}" method="POST">
+                        <button type="submit">Remove</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+
+        </table>
+
+        <h2>Total: ₹{{ "%.2f"|format(total) }}</h2>
+        <form action="/checkout" method="POST">
+            <button type="submit">Place Order</button>
+        </form>
+
+    {% else %}
+        <p>Your cart is empty.</p>
+    {% endif %}
+
+</body>
+</html>

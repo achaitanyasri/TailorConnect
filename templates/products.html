@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Materials | TailorConnect</title>
+</head>
+<body>
+
+    <h1>Tailoring Materials</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p style="color: green; background-color: #e8f5e9; padding: 12px;">
+                {{ message }}
+            </p>
+        {% endfor %}
+    {% endwith %}
+
+    <p>Browse and purchase tailoring supplies.</p>
+
+    <a href="/tailor">Back to Dashboard</a>
+    <a href="/cart">View Cart</a>
+    <a href="/supply-orders">My Supply Orders</a>
+
+    {% for product in products %}
+        <hr>
+
+        <h2>{{ product.name }}</h2>
+
+        <p>Category: {{ product.category }}</p>
+        <p>{{ product.description }}</p>
+        <p>Price: ₹{{ "%.2f"|format(product.price) }}</p>
+
+        {% if product.stock > 0 %}
+            <p style="color: green;">
+                In Stock: {{ product.stock }}
+            </p>
+
+            <form action="/add-to-cart/{{ product.id }}" method="POST">
+                <button type="submit">Add to Cart</button>
+            </form>
+
+        {% else %}
+            <p style="color: red;">Out of Stock</p>
+        {% endif %}
+
+    {% else %}
+        <p>No materials available.</p>
+    {% endfor %}
+
+</body>
+</html>
