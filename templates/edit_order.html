@@ -9,6 +9,12 @@
 
 <h1>Edit Order</h1>
 
+{% with messages = get_flashed_messages() %}
+    {% for message in messages %}
+        <p style="color: red;">{{ message }}</p>
+    {% endfor %}
+{% endwith %}
+
 <form method="POST">
 
     <label for="customer_name">Customer Name</label>

@@ -57,6 +57,9 @@ def tailor_required(function):
 class Order(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
+    customer_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    customer = db.relationship('User', backref='orders')
+
     customer_name = db.Column(db.String(100), nullable=False)
     phone = db.Column(db.String(15), nullable=False)
 
@@ -174,6 +177,83 @@ def customer_dashboard():
         return redirect('/tailor')
 
     return render_template('customer_dashboard.html')
+
+
+@app.route('/book-order', methods=['GET', 'POST'])
+@login_required
+def book_order():
+
+    if current_user.role != 'customer':
+        flash('Only customer accounts can book services.')
+        return redirect('/tailor')
+
+    if request.method == 'POST':
+
+        dress_type = request.form.get('dress_type', '').strip()
+        delivery_date = request.form.get('delivery_date', '').strip()
+
+        if not dress_type or not delivery_date:
+            flash('Please enter the dress type and delivery date.')
+            return redirect('/book-order')
+
+        try:
+            selected_date = datetime.strptime(
+                delivery_date, "%Y-%m-%d"
+            ).date()
+
+            if selected_date < datetime.today().date():
+                flash('Delivery date cannot be in the past.')
+                return redirect('/book-order')
+
+            order = Order(
+                customer_id=current_user.id,
+                customer_name=current_user.name,
+                phone=current_user.phone,
+                dress_type=dress_type,
+                delivery_date=delivery_date,
+                amount=0,
+                advance_paid=0,
+                notes=request.form.get('notes', '').strip(),
+                bust=float(request.form['bust']) if request.form.get('bust') else None,
+                waist=float(request.form['waist']) if request.form.get('waist') else None,
+                hip=float(request.form['hip']) if request.form.get('hip') else None,
+                shoulder=float(request.form['shoulder']) if request.form.get('shoulder') else None,
+                status='Pending'
+            )
+
+            db.session.add(order)
+            db.session.commit()
+
+            flash('Your booking has been submitted successfully.')
+            return redirect('/my-bookings')
+
+        except ValueError:
+            flash('Please enter valid measurements and delivery date.')
+            return redirect('/book-order')
+
+    return render_template(
+        'booking.html',
+        today=datetime.today().date().isoformat()
+        )
+
+
+@app.route('/my-bookings')
+@login_required
+def my_bookings():
+
+    if current_user.role != 'customer':
+        flash('Only customers can view their bookings.')
+        return redirect('/tailor')
+
+    bookings = Order.query.filter_by(
+        customer_id=current_user.id
+    ).order_by(Order.id.desc()).all()
+
+    return render_template(
+        'my_bookings.html',
+        bookings=bookings
+    )
+
 
 @app.route('/tailor')
 @login_required
@@ -327,9 +407,24 @@ def edit_order(order_id):
 
         order.delivery_date = request.form['delivery_date']
 
-        order.amount = float(request.form['amount'])
-        order.advance_paid = float(request.form['advance_paid'])
+        try:
+            amount = float(request.form['amount'])
+            advance_paid = float(request.form['advance_paid'])
+        except ValueError:
+            flash('Please enter valid payment amounts.')
+            return redirect(f'/edit-order/{order.id}')
 
+        if amount < 0 or advance_paid < 0:
+            flash('Payment amounts cannot be negative.')
+            return redirect(f'/edit-order/{order.id}')
+
+        if advance_paid > amount:
+            flash('Advance payment cannot exceed the total amount.')
+            return redirect(f'/edit-order/{order.id}')
+
+        order.amount = amount
+        order.advance_paid = advance_paid
+        
         order.notes = request.form['notes']
 
         db.session.commit()

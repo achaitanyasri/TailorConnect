@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book a Service - TailorConnect</title>
+</head>
+<body>
+
+<h1>Book a Tailoring Service</h1>
+
+<p>Customer: {{ current_user.name }}</p>
+<p>Phone: {{ current_user.phone }}</p>
+
+{% with messages = get_flashed_messages() %}
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+{% endwith %}
+
+<form action="/book-order" method="POST">
+
+    <label>Dress Type:</label><br>
+    <select name="dress_type" required>
+        <option value="">Select a service</option>
+        <option value="Blouse Stitching">Blouse Stitching</option>
+        <option value="Chudi / Salwar">Chudi / Salwar</option>
+        <option value="Kurti Stitching">Kurti Stitching</option>
+        <option value="Dress Stitching">Dress Stitching</option>
+        <option value="Saree Fall Stitching">Saree Fall Stitching</option>
+        <option value="Alterations">Alterations</option>
+        <option value="Other">Other</option>
+    </select>
+
+    <br><br>
+
+    <label>Delivery Date:</label><br>
+    <input type="date" name="delivery_date" required
+           min="{{ today }}">
+    
+    <br><br>
+
+    <h3>Measurements (in inches)</h3>
+
+    <label>Bust:</label><br>
+    <input type="number" name="bust" step="0.1" min="0">
+
+    <br><br>
+
+    <label>Waist:</label><br>
+    <input type="number" name="waist" step="0.1" min="0">
+
+    <br><br>
+
+    <label>Hip:</label><br>
+    <input type="number" name="hip" step="0.1" min="0">
+
+    <br><br>
+
+    <label>Shoulder:</label><br>
+    <input type="number" name="shoulder" step="0.1" min="0">
+
+    <br><br>
+
+    <label>Design Details / Special Instructions:</label><br>
+    <textarea name="notes" rows="5" cols="35"></textarea>
+
+    <br><br>
+
+    <button type="submit">Submit Booking</button>
+
+</form>
+
+<br>
+
+<a href="/customer">Back to Dashboard</a>
+
+</body>
+</html>

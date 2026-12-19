@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings - TailorConnect</title>
+</head>
+<body>
+
+<h1>My Bookings</h1>
+
+<p>Welcome, {{ current_user.name }}</p>
+
+{% with messages = get_flashed_messages() %}
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+{% endwith %}
+
+<a href="/book-order">Book Another Service</a>
+<br><br>
+<a href="/customer">Back to Dashboard</a>
+
+<hr>
+
+{% for order in bookings %}
+
+<h3>{{ order.dress_type }}</h3>
+
+<p>Booking ID: {{ order.id }}</p>
+<p>Delivery Date: {{ order.delivery_date }}</p>
+<p>Status: <strong>{{ order.status }}</strong></p>
+
+<p>Measurements:</p>
+<ul>
+    <li>Bust: {{ order.bust or 'Not provided' }}</li>
+    <li>Waist: {{ order.waist or 'Not provided' }}</li>
+    <li>Hip: {{ order.hip or 'Not provided' }}</li>
+    <li>Shoulder: {{ order.shoulder or 'Not provided' }}</li>
+</ul>
+
+<p>Design Details: {{ order.notes or 'None' }}</p>
+
+<h4>Payment Details</h4>
+
+<p>Total Amount: ₹{{ "%.2f"|format(order.amount) }}</p>
+
+<p>Advance Paid: ₹{{ "%.2f"|format(order.advance_paid) }}</p>
+
+<p>Balance Due: ₹{{ "%.2f"|format(order.amount - order.advance_paid) }}</p>
+<hr>
+
+{% else %}
+
+<p>You have not submitted any bookings yet.</p>
+
+{% endfor %}
+
+</body>
+</html>
