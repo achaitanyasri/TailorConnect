@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Profile | TailorConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <main class="dashboard">
+
+        <header class="dashboard-header">
+            <div>
+                <p class="eyebrow">CUSTOMER WORKSPACE</p>
+                <h1>My Profile</h1>
+                <p>Manage your personal details and saved measurements.</p>
+            </div>
+        </header>
+
+        <nav class="page-nav">
+            <a href="/customer">Dashboard</a>
+            <a href="/my-bookings">My Bookings</a>
+        </nav>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="alert">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" class="form-card">
+
+            <h2 class="section-heading">Personal Information</h2>
+
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name"
+                   value="{{ current_user.name }}" required>
+
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" name="phone"
+                   value="{{ current_user.phone }}" required>
+
+            <label>Email Address</label>
+            <input type="email" value="{{ current_user.email }}" disabled>
+
+            <h2 class="section-heading">Saved Measurements</h2>
+            <p>Enter measurements in centimetres (cm).</p>
+
+            <div class="stats-grid">
+                <div>
+                    <label for="bust">Bust</label>
+                    <input type="number" step="0.1" min="0"
+                           id="bust" name="bust"
+                           value="{{ profile.bust or '' }}">
+                </div>
+
+                <div>
+                    <label for="waist">Waist</label>
+                    <input type="number" step="0.1" min="0"
+                           id="waist" name="waist"
+                           value="{{ profile.waist or '' }}">
+                </div>
+
+                <div>
+                    <label for="hip">Hip</label>
+                    <input type="number" step="0.1" min="0"
+                           id="hip" name="hip"
+                           value="{{ profile.hip or '' }}">
+                </div>
+
+                <div>
+                    <label for="shoulder">Shoulder</label>
+                    <input type="number" step="0.1" min="0"
+                           id="shoulder" name="shoulder"
+                           value="{{ profile.shoulder or '' }}">
+                </div>
+            </div>
+
+            <h2 class="section-heading">Address</h2>
+
+            <label for="address">Street Address</label>
+            <textarea id="address" name="address">{{ profile.address or '' }}</textarea>
+
+            <label for="city">City</label>
+            <input type="text" id="city" name="city"
+                   value="{{ profile.city or '' }}">
+
+            <label for="state">State</label>
+            <input type="text" id="state" name="state"
+                   value="{{ profile.state or '' }}">
+
+            <label for="pincode">PIN Code</label>
+            <input type="text" id="pincode" name="pincode"
+                   maxlength="10" value="{{ profile.pincode or '' }}">
+
+            <button type="submit">Save Changes</button>
+
+        </form>
+
+    </main>
+
+</body>
+</html>

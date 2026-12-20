@@ -29,22 +29,23 @@
                 {% endfor %}
             {% endwith %}
 
-            <form action="/book-order" method="POST">
+            <form action="/book-order" method="POST" enctype="multipart/form-data">
 
-                <h2>Service Details</h2>
+                <hr>
 
-                <label>Dress Type
-                    <select name="dress_type" required>
-                        <option value="">Select a service</option>
-                        <option value="Blouse Stitching">Blouse Stitching</option>
-                        <option value="Chudi / Salwar">Chudi / Salwar</option>
-                        <option value="Kurti Stitching">Kurti Stitching</option>
-                        <option value="Dress Stitching">Dress Stitching</option>
-                        <option value="Saree Fall Stitching">Saree Fall Stitching</option>
-                        <option value="Alterations">Alterations</option>
-                        <option value="Other">Other</option>
-                    </select>
-                </label>
+                <h2>Selected Tailoring Business</h2>
+
+                <div class="customer-info">
+                    <p><strong>Business:</strong> {{ profile.business_name if profile and profile.business_name else selected_tailor.name }}</p>                    <p><strong>Service:</strong> {{ selected_service.service_name }}</p>
+                    <p><strong>Price:</strong> ₹{{ "%.2f"|format(selected_service.price) }}</p>
+                    <p><strong>Estimated Completion:</strong> {{ selected_service.estimated_days or 'To be confirmed' }}{% if selected_service.estimated_days %} days{% endif %}</p>
+                </div>
+
+                <input type="hidden" name="service_id" value="{{ selected_service.id }}">
+
+                <hr>
+
+                <h2>Delivery Details</h2>
 
                 <label>Preferred Delivery Date
                     <input type="date" name="delivery_date" required min="{{ today }}">
@@ -57,25 +58,56 @@
 
                 <div class="measurement-grid">
                     <label>Bust
-                        <input type="number" name="bust" step="0.1" min="0" placeholder="Bust">
+                        <input type="number" name="bust" step="0.1" min="0"
+                            placeholder="Bust"
+                            value="{{ customer_profile.bust if customer_profile and customer_profile.bust is not none else '' }}">
                     </label>
 
                     <label>Waist
-                        <input type="number" name="waist" step="0.1" min="0" placeholder="Waist">
+                        <input type="number" name="waist" step="0.1" min="0"
+                            placeholder="Waist"
+                            value="{{ customer_profile.waist if customer_profile and customer_profile.waist is not none else '' }}">
                     </label>
 
                     <label>Hip
-                        <input type="number" name="hip" step="0.1" min="0" placeholder="Hip">
+                        <input type="number" name="hip" step="0.1" min="0"
+                            placeholder="Hip"
+                            value="{{ customer_profile.hip if customer_profile and customer_profile.hip is not none else '' }}">
                     </label>
 
                     <label>Shoulder
-                        <input type="number" name="shoulder" step="0.1" min="0" placeholder="Shoulder">
+                        <input type="number" name="shoulder" step="0.1" min="0"
+                            placeholder="Shoulder"
+                            value="{{ customer_profile.shoulder if customer_profile and customer_profile.shoulder is not none else '' }}">
                     </label>
                 </div>
 
                 <hr>
 
                 <h2>Design Requirements</h2>
+                <hr>
+
+                <h2>Upload Photos</h2>
+                <p>Upload a photo of the garment or material you want tailored. You can also add a reference design.</p>
+
+                <label>Garment / Material Photo (Required)
+                    <input
+                        type="file"
+                        name="garment_photo"
+                        accept=".png,.jpg,.jpeg,.webp"
+                        required
+                    >
+                </label>
+
+                <label>Reference / Design Photo (Optional)
+                    <input
+                        type="file"
+                        name="reference_photo"
+                        accept=".png,.jpg,.jpeg,.webp"
+                    >
+                </label>
+
+                <p class="form-hint">Accepted formats: PNG, JPG, JPEG, WEBP. Maximum upload size: 5 MB per booking request.</p>
 
                 <label>Design Details / Special Instructions
                     <textarea name="notes" rows="5" placeholder="Describe your preferred design, fabric details or other requirements..."></textarea>

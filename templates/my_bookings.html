@@ -36,6 +36,29 @@
                 <p class="product-category">BOOKING #{{ order.id }}</p>
                 <h2>{{ order.dress_type }}</h2>
                 <p>Delivery Date: {{ order.delivery_date }}</p>
+                <hr>
+
+                <h3>Tailoring Business Details</h3>
+
+                <div class="booking-details-grid">
+                    <p><strong>Business Name:</strong>
+                        {{ order.tailor.tailor_profile[0].business_name
+                            if order.tailor and order.tailor.tailor_profile
+                            else (order.tailor.name if order.tailor else 'Unavailable') }}
+                    </p>
+
+                    <p><strong>Tailor Account ID:</strong>
+                        {{ order.tailor_id or 'Unavailable' }}
+                    </p>
+
+                    <p><strong>Service:</strong>
+                        {{ order.service.service_name if order.service else order.dress_type }}
+                    </p>
+
+                    <p><strong>Service Price:</strong>
+                        ₹{{ "%.2f"|format(order.amount) }}
+                    </p>
+                </div>
             </div>
 
             <span class="booking-status">{{ order.status }}</span>
@@ -52,6 +75,42 @@
 
         <h3>Design Details</h3>
         <p>{{ order.notes or 'No additional details provided.' }}</p>
+
+        {% if order.garment_photo or order.reference_photo %}
+            <hr>
+
+            <h3>Uploaded Photos</h3>
+
+            <div class="booking-details-grid">
+
+                {% if order.garment_photo %}
+                    <div>
+                        <p><strong>Garment / Material Photo</strong></p>
+                        <a href="{{ url_for('order_photo', order_id=order.id, photo_type='garment') }}" target="_blank">
+                            <img
+                                src="{{ url_for('order_photo', order_id=order.id, photo_type='garment') }}"
+                                alt="Garment or material photo"
+                                style="width: 100%; max-width: 280px; height: 220px; object-fit: cover; border-radius: 12px;"
+                            >
+                        </a>
+                    </div>
+                {% endif %}
+
+                {% if order.reference_photo %}
+                    <div>
+                        <p><strong>Reference / Design Photo</strong></p>
+                        <a href="{{ url_for('order_photo', order_id=order.id, photo_type='reference') }}" target="_blank">
+                            <img
+                                src="{{ url_for('order_photo', order_id=order.id, photo_type='reference') }}"
+                                alt="Reference design photo"
+                                style="width: 100%; max-width: 280px; height: 220px; object-fit: cover; border-radius: 12px;"
+                            >
+                        </a>
+                    </div>
+                {% endif %}
+
+            </div>
+        {% endif %}
 
         <hr>
 

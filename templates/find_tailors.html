@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Find Tailors | TailorConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<main class="dashboard">
+
+    <header class="dashboard-header">
+        <div>
+            <p class="eyebrow">TAILORCONNECT MARKETPLACE</p>
+            <h1>Find Your Tailor</h1>
+            <p>Explore tailoring businesses and compare their services.</p>
+        </div>
+
+        <a class="action-card" href="/customer">Back to Dashboard</a>
+    </header>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="alert">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <h2 class="section-heading">Available Tailoring Businesses</h2>
+
+    {% if tailors %}
+
+        <section class="action-grid">
+
+            {% for tailor in tailors %}
+
+                <article class="action-card">
+
+                    <p class="eyebrow">TAILORING BUSINESS</p>
+
+                    <h3>{{ tailor.business_name }}</h3>
+
+                    {% if tailor.description %}
+                        <p>{{ tailor.description }}</p>
+                    {% endif %}
+
+                    <p>
+                        <strong>Location:</strong>
+                        {{ tailor.city or 'Location not provided' }}
+                        {% if tailor.state %}, {{ tailor.state }}{% endif %}
+                    </p>
+
+                    <p>
+                        <strong>Experience:</strong>
+                        {{ tailor.experience_years if tailor.experience_years is not none else 'Not specified' }}
+                        {% if tailor.experience_years is not none %} years{% endif %}
+                    </p>
+
+                    <div>
+                        <h4>Services</h4>
+
+                        {% if tailor.services %}
+
+                            {% for service in tailor.services %}
+                                <p>
+                                    <strong>{{ service.service_name }}</strong><br>
+                                    ₹{{ "%.2f"|format(service.price) }}
+                                    · {{ service.estimated_days }} days
+                                </p>
+                            {% endfor %}
+
+                        {% else %}
+                            <p>No active services listed currently.</p>
+                        {% endif %}
+                    </div>
+
+                    <a href="/tailor-profile/{{ tailor.id }}" class="action-card">
+                        View Business Profile
+                    </a>
+
+                </article>
+
+            {% endfor %}
+
+        </section>
+
+    {% else %}
+
+        <div class="action-card">
+            <h3>No Tailors Available Yet</h3>
+            <p>There are currently no tailoring businesses listed. Please check again later.</p>
+        </div>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>

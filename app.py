@@ -1,10 +1,14 @@
 import os
 from dotenv import load_dotenv
 from functools import wraps
-from flask import Flask, render_template, request, redirect, flash, session, url_for
+from flask import Flask, render_template, request, redirect, flash, session, url_for, send_from_directory
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.utils import secure_filename
+import uuid
+from PIL import Image, UnidentifiedImageError
+from io import BytesIO
 from datetime import datetime, timedelta
 
 load_dotenv()
@@ -17,6 +21,80 @@ if not app.config['SECRET_KEY']:
     raise RuntimeError("SECRET_KEY is missing. Set it in your .env file.")
 
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///tailorbox.db'
+
+app.config['UPLOAD_FOLDER'] = os.path.join(
+    app.instance_path, 'uploads'
+)
+
+app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024
+
+ALLOWED_IMAGE_EXTENSIONS = {'png', 'jpg', 'jpeg', 'webp'}
+
+os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+
+
+def allowed_image(file):
+    if not file or not file.filename:
+        return False
+
+    extension = file.filename.rsplit('.', 1)[-1].lower()
+
+    if extension not in ALLOWED_IMAGE_EXTENSIONS:
+        return False
+
+    try:
+        image_data = file.read()
+        file.seek(0)
+
+        image = Image.open(BytesIO(image_data))
+        image.verify()
+
+        format_extensions = {
+            'PNG': {'png'},
+            'JPEG': {'jpg', 'jpeg'},
+            'WEBP': {'webp'}
+        }
+
+        return extension in format_extensions.get(image.format, set())
+
+    except (UnidentifiedImageError, OSError, ValueError):
+        file.seek(0)
+        return False
+
+@app.route('/order-photo/<int:order_id>/<photo_type>')
+@login_required
+def order_photo(order_id, photo_type):
+
+    order = db.session.get(Order, order_id)
+
+    if not order:
+        return "Photo not found", 404
+
+    if current_user.role == 'customer':
+        if order.customer_id != current_user.id:
+            return "Access denied", 403
+
+    elif current_user.role == 'tailor':
+        if order.tailor_id != current_user.id:
+            return "Access denied", 403
+
+    else:
+        return "Access denied", 403
+
+    if photo_type == 'garment':
+        filename = order.garment_photo
+    elif photo_type == 'reference':
+        filename = order.reference_photo
+    else:
+        return "Photo not found", 404
+
+    if not filename:
+        return "Photo not found", 404
+
+    return send_from_directory(
+        app.config['UPLOAD_FOLDER'],
+        filename
+    )
 
 db = SQLAlchemy(app)
 login_manager = LoginManager()
@@ -58,7 +136,25 @@ class Order(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
     customer_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
-    customer = db.relationship('User', backref='orders')
+    customer = db.relationship('User', foreign_keys=[customer_id], backref='orders')
+
+    tailor_id = db.Column(
+        db.Integer,
+        db.ForeignKey('user.id'),
+        nullable=True
+    )
+    tailor = db.relationship('User', foreign_keys=[tailor_id])
+
+    service_id = db.Column(
+        db.Integer,
+        db.ForeignKey('tailor_service.id'),
+        nullable=True
+    )
+
+    service = db.relationship(
+        'TailorService',
+        foreign_keys=[service_id]
+    )
 
     customer_name = db.Column(db.String(100), nullable=False)
     phone = db.Column(db.String(15), nullable=False)
@@ -76,6 +172,10 @@ class Order(db.Model):
     advance_paid = db.Column(db.Float, nullable=False)
 
     notes = db.Column(db.Text)
+
+    garment_photo = db.Column(db.String(255), nullable=True)
+
+    reference_photo = db.Column(db.String(255), nullable=True)
 
     status = db.Column(db.String(20), default='Pending')
 
@@ -110,6 +210,71 @@ class SupplyOrderItem(db.Model):
     quantity = db.Column(db.Integer, nullable=False)
     unit_price = db.Column(db.Float, nullable=False)
 
+class CustomerProfile(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey('user.id'),
+        unique=True,
+        nullable=False
+    )
+
+    user = db.relationship('User', backref='customer_profile')
+
+    bust = db.Column(db.Float)
+    waist = db.Column(db.Float)
+    hip = db.Column(db.Float)
+    shoulder = db.Column(db.Float)
+
+    address = db.Column(db.Text)
+    city = db.Column(db.String(100))
+    state = db.Column(db.String(100))
+    pincode = db.Column(db.String(10))
+
+
+class TailorProfile(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey('user.id'),
+        unique=True,
+        nullable=False
+    )
+
+    user = db.relationship('User', backref='tailor_profile')
+
+    business_name = db.Column(db.String(150))
+    description = db.Column(db.Text)
+
+    address = db.Column(db.Text)
+    city = db.Column(db.String(100))
+    state = db.Column(db.String(100))
+    pincode = db.Column(db.String(10))
+
+    experience_years = db.Column(db.Integer)
+    service_area = db.Column(db.String(150))
+
+
+class TailorService(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+
+    tailor_id = db.Column(
+        db.Integer,
+        db.ForeignKey('user.id'),
+        nullable=False
+    )
+
+    tailor = db.relationship('User', backref='services')
+
+    service_name = db.Column(db.String(100), nullable=False)
+    description = db.Column(db.Text)
+    price = db.Column(db.Float, nullable=False)
+    estimated_days = db.Column(db.Integer)
+    active = db.Column(db.Boolean, default=True)
+
+
 @app.route('/')
 def home():
     return render_template('index.html')
@@ -143,6 +308,16 @@ def register():
         )
 
         db.session.add(user)
+        db.session.flush()
+
+        if role == 'customer':
+            profile = CustomerProfile(user_id=user.id)
+            db.session.add(profile)
+
+        elif role == 'tailor':
+            profile = TailorProfile(user_id=user.id)
+            db.session.add(profile)
+
         db.session.commit()
 
         flash('Registration successful. Please log in.')
@@ -208,6 +383,282 @@ def customer_dashboard():
 
     return render_template('customer_dashboard.html')
 
+@app.route('/find-tailors')
+@login_required
+def find_tailors():
+
+    if current_user.role != 'customer':
+        flash('Customer account required.')
+        return redirect('/tailor')
+
+    tailors = User.query.filter_by(role='tailor').all()
+
+    tailor_list = []
+
+    for tailor in tailors:
+
+        profile = TailorProfile.query.filter_by(
+            user_id=tailor.id
+        ).first()
+
+        if not profile or not profile.business_name:
+            continue
+
+        services = TailorService.query.filter_by(
+            tailor_id=tailor.id,
+            active=True
+        ).all()
+
+        tailor_list.append({
+            'id': tailor.id,
+            'business_name': profile.business_name,
+            'description': profile.description,
+            'city': profile.city,
+            'state': profile.state,
+            'experience_years': profile.experience_years,
+            'services': services
+        })
+
+    return render_template(
+        'find_tailors.html',
+        tailors=tailor_list
+    )
+
+@app.route('/tailor-profile/<int:tailor_id>')
+@login_required
+def public_tailor_profile(tailor_id):
+
+    if current_user.role != 'customer':
+        flash('Customer account required.')
+        return redirect('/tailor')
+
+    tailor = User.query.filter_by(
+        id=tailor_id,
+        role='tailor'
+    ).first_or_404()
+
+    profile = TailorProfile.query.filter_by(
+        user_id=tailor.id
+    ).first()
+
+    if not profile or not profile.business_name:
+        flash('This tailoring business is not available.')
+        return redirect('/find-tailors')
+
+    services = TailorService.query.filter_by(
+        tailor_id=tailor.id,
+        active=True
+    ).order_by(TailorService.service_name).all()
+
+    return render_template(
+        'public_tailor_profile.html',
+        tailor=tailor,
+        profile=profile,
+        services=services
+    )
+
+@app.route('/customer-profile', methods=['GET', 'POST'])
+@login_required
+def customer_profile():
+
+    if current_user.role != 'customer':
+        flash('Customer account required.')
+        return redirect('/tailor')
+
+    profile = CustomerProfile.query.filter_by(
+        user_id=current_user.id
+    ).first()
+
+    if not profile:
+        profile = CustomerProfile(user_id=current_user.id)
+        db.session.add(profile)
+        db.session.commit()
+
+    if request.method == 'POST':
+
+        current_user.name = request.form.get('name', '').strip()
+        current_user.phone = request.form.get('phone', '').strip()
+
+        profile.bust = request.form.get('bust', type=float)
+        profile.waist = request.form.get('waist', type=float)
+        profile.hip = request.form.get('hip', type=float)
+        profile.shoulder = request.form.get('shoulder', type=float)
+
+        profile.address = request.form.get('address', '').strip()
+        profile.city = request.form.get('city', '').strip()
+        profile.state = request.form.get('state', '').strip()
+        profile.pincode = request.form.get('pincode', '').strip()
+
+        db.session.commit()
+
+        flash('Profile updated successfully.')
+        return redirect('/customer-profile')
+
+    return render_template(
+        'customer_profile.html',
+        profile=profile
+    )
+
+@app.route('/tailor-profile', methods=['GET', 'POST'])
+@login_required
+def tailor_profile():
+
+    if current_user.role != 'tailor':
+        flash('Tailor account required.')
+        return redirect('/customer')
+
+    profile = TailorProfile.query.filter_by(
+        user_id=current_user.id
+    ).first()
+
+    if not profile:
+        profile = TailorProfile(user_id=current_user.id)
+        db.session.add(profile)
+        db.session.commit()
+
+    if request.method == 'POST':
+
+        current_user.name = request.form.get('name', '').strip()
+        current_user.phone = request.form.get('phone', '').strip()
+
+        profile.business_name = request.form.get('business_name', '').strip()
+        profile.description = request.form.get('description', '').strip()
+
+        profile.address = request.form.get('address', '').strip()
+        profile.city = request.form.get('city', '').strip()
+        profile.state = request.form.get('state', '').strip()
+        profile.pincode = request.form.get('pincode', '').strip()
+
+        profile.experience_years = request.form.get(
+            'experience_years', type=int
+        )
+
+        profile.service_area = request.form.get(
+            'service_area', ''
+        ).strip()
+
+        db.session.commit()
+
+        flash('Business profile updated successfully.')
+        return redirect('/tailor-profile')
+
+    return render_template(
+        'tailor_profile.html',
+        profile=profile
+    )
+
+@app.route('/my-services', methods=['GET', 'POST'])
+@login_required
+def my_services():
+
+    if current_user.role != 'tailor':
+        flash('Tailor account required.')
+        return redirect('/customer')
+
+    if request.method == 'POST':
+
+        service_name = request.form.get('service_name', '').strip()
+        description = request.form.get('description', '').strip()
+
+        try:
+            price = float(request.form.get('price', 0))
+            estimated_days = int(request.form.get('estimated_days', 0))
+        except ValueError:
+            flash('Enter valid price and estimated days.')
+            return redirect('/my-services')
+
+        if not service_name or price <= 0 or estimated_days <= 0:
+            flash('Enter a valid service name, price and delivery estimate.')
+            return redirect('/my-services')
+
+        service = TailorService(
+            tailor_id=current_user.id,
+            service_name=service_name,
+            description=description,
+            price=price,
+            estimated_days=estimated_days,
+            active=True
+        )
+
+        db.session.add(service)
+        db.session.commit()
+
+        flash('Service added successfully.')
+        return redirect('/my-services')
+
+    services = TailorService.query.filter_by(
+        tailor_id=current_user.id
+    ).order_by(TailorService.id.desc()).all()
+
+    return render_template(
+        'my_services.html',
+        services=services
+    )
+
+
+@app.route('/edit-service/<int:service_id>', methods=['GET', 'POST'])
+@login_required
+def edit_service(service_id):
+
+    if current_user.role != 'tailor':
+        flash('Tailor account required.')
+        return redirect('/customer')
+
+    service = TailorService.query.filter_by(
+        id=service_id,
+        tailor_id=current_user.id
+    ).first_or_404()
+
+    if request.method == 'POST':
+
+        service_name = request.form.get('service_name', '').strip()
+        description = request.form.get('description', '').strip()
+
+        try:
+            price = float(request.form.get('price', 0))
+            estimated_days = int(request.form.get('estimated_days', 0))
+        except ValueError:
+            flash('Enter valid price and estimated days.')
+            return redirect(f'/edit-service/{service.id}')
+
+        if not service_name or price <= 0 or estimated_days <= 0:
+            flash('Enter valid service details.')
+            return redirect(f'/edit-service/{service.id}')
+
+        service.service_name = service_name
+        service.description = description
+        service.price = price
+        service.estimated_days = estimated_days
+
+        db.session.commit()
+
+        flash('Service updated successfully.')
+        return redirect('/my-services')
+
+    return render_template(
+        'edit_service.html',
+        service=service
+    )
+
+
+@app.route('/toggle-service/<int:service_id>', methods=['POST'])
+@login_required
+def toggle_service(service_id):
+
+    if current_user.role != 'tailor':
+        flash('Tailor account required.')
+        return redirect('/customer')
+
+    service = TailorService.query.filter_by(
+        id=service_id,
+        tailor_id=current_user.id
+    ).first_or_404()
+
+    service.active = not service.active
+    db.session.commit()
+
+    flash('Service availability updated.')
+    return redirect('/my-services')
 
 @app.route('/book-order', methods=['GET', 'POST'])
 @login_required
@@ -217,14 +668,29 @@ def book_order():
         flash('Only customer accounts can book services.')
         return redirect('/tailor')
 
+    customer_profile = CustomerProfile.query.filter_by(
+        user_id=current_user.id
+    ).first()
+
     if request.method == 'POST':
 
-        dress_type = request.form.get('dress_type', '').strip()
+        service_id = request.form.get('service_id', type=int)
         delivery_date = request.form.get('delivery_date', '').strip()
 
-        if not dress_type or not delivery_date:
-            flash('Please enter the dress type and delivery date.')
-            return redirect('/book-order')
+        selected_service = db.session.get(TailorService, service_id)
+
+        if not selected_service or not selected_service.active:
+            flash('Please select a valid active service.')
+            return redirect('/find-tailors')
+
+        selected_tailor = User.query.filter_by(
+            id=selected_service.tailor_id,
+            role='tailor'
+        ).first()
+
+        if not selected_tailor:
+            flash('The selected tailoring business is unavailable.')
+            return redirect('/find-tailors')
 
         try:
             selected_date = datetime.strptime(
@@ -233,15 +699,66 @@ def book_order():
 
             if selected_date < datetime.today().date():
                 flash('Delivery date cannot be in the past.')
-                return redirect('/book-order')
+                return redirect(
+                    f'/book-order?service_id={selected_service.id}'
+                )
+
+            garment_file = request.files.get('garment_photo')
+            reference_file = request.files.get('reference_photo')
+
+            if not garment_file or not garment_file.filename:
+                flash('Please upload a garment or material photo.')
+                return redirect(
+                    f'/book-order?service_id={selected_service.id}'
+                )
+
+            if not allowed_image(garment_file):
+                flash('Garment photo must be PNG, JPG, JPEG, or WEBP.')
+                return redirect(
+                    f'/book-order?service_id={selected_service.id}'
+                )
+
+            if reference_file and reference_file.filename:
+                if not allowed_image(reference_file):
+                    flash('Reference photo must be PNG, JPG, JPEG, or WEBP.')
+                    return redirect(
+                        f'/book-order?service_id={selected_service.id}'
+                    )
+
+            garment_extension = garment_file.filename.rsplit('.', 1)[1].lower()
+            garment_filename = f"{uuid.uuid4().hex}.{garment_extension}"
+
+            garment_file.save(
+                os.path.join(
+                    app.config['UPLOAD_FOLDER'],
+                    garment_filename
+                )
+            )
+
+            reference_filename = None
+
+            if reference_file and reference_file.filename:
+                reference_extension = reference_file.filename.rsplit('.', 1)[1].lower()
+                reference_filename = f"{uuid.uuid4().hex}.{reference_extension}"
+
+                reference_file.save(
+                    os.path.join(
+                        app.config['UPLOAD_FOLDER'],
+                        reference_filename
+                    )
+                )
 
             order = Order(
                 customer_id=current_user.id,
+                tailor_id=selected_tailor.id,
+                service_id=selected_service.id,
                 customer_name=current_user.name,
+                garment_photo=garment_filename,
+                reference_photo=reference_filename,
                 phone=current_user.phone,
-                dress_type=dress_type,
+                dress_type=selected_service.service_name,
                 delivery_date=delivery_date,
-                amount=0,
+                amount=selected_service.price,
                 advance_paid=0,
                 notes=request.form.get('notes', '').strip(),
                 bust=float(request.form['bust']) if request.form.get('bust') else None,
@@ -258,13 +775,40 @@ def book_order():
             return redirect('/my-bookings')
 
         except ValueError:
-            flash('Please enter valid measurements and delivery date.')
-            return redirect('/book-order')
+            flash('Please enter a valid delivery date and measurements.')
+            return redirect(
+                f'/book-order?service_id={selected_service.id}'
+            )
+
+    service_id = request.args.get('service_id', type=int)
+
+    selected_service = db.session.get(TailorService, service_id)
+
+    if not selected_service or not selected_service.active:
+        flash('Please choose an available service from a tailor profile.')
+        return redirect('/find-tailors')
+
+    selected_tailor = User.query.filter_by(
+        id=selected_service.tailor_id,
+        role='tailor'
+    ).first()
+
+    if not selected_tailor:
+        flash('The selected tailoring business is unavailable.')
+        return redirect('/find-tailors')
+
+    profile = TailorProfile.query.filter_by(
+        user_id=selected_tailor.id
+    ).first()
 
     return render_template(
         'booking.html',
-        today=datetime.today().date().isoformat()
-        )
+        today=datetime.today().date().isoformat(),
+        selected_service=selected_service,
+        selected_tailor=selected_tailor,
+        profile=profile,
+        customer_profile=customer_profile
+    )
 
 
 @app.route('/my-bookings')
@@ -296,7 +840,9 @@ def tailor_dashboard():
     today = datetime.today().date()
     tomorrow = today + timedelta(days=1)
 
-    all_orders = Order.query.all()
+    all_orders = Order.query.filter_by(
+        tailor_id=current_user.id
+    ).all()
 
     due_today = 0
     due_tomorrow = 0
@@ -345,6 +891,7 @@ def new_order():
     if request.method == 'POST':
 
         order = Order(
+            tailor_id=current_user.id,
             customer_name=request.form['customer_name'],
             phone=request.form['phone'],
             dress_type=request.form['dress_type'],
@@ -371,6 +918,7 @@ def check_date():
     selected_date = request.form['delivery_date']
 
     count = Order.query.filter_by(
+        tailor_id=current_user.id,
         delivery_date=selected_date
     ).count()
 
@@ -385,7 +933,9 @@ def check_date():
 @tailor_required
 def orders():
 
-    all_orders = Order.query.all()
+    all_orders = Order.query.filter_by(
+        tailor_id=current_user.id
+    ).all()
 
     return render_template(
         'orders.html',
@@ -409,7 +959,10 @@ def update_status(order_id, status):
         flash('Invalid order status.')
         return redirect('/orders')
 
-    order = Order.query.get_or_404(order_id)
+    order = Order.query.filter_by(
+        id=order_id,
+        tailor_id=current_user.id
+    ).first_or_404()
 
     order.status = status
     db.session.commit()
@@ -422,7 +975,10 @@ def update_status(order_id, status):
 @tailor_required
 def edit_order(order_id):
 
-    order = Order.query.get_or_404(order_id)
+    order = Order.query.filter_by(
+        id=order_id,
+        tailor_id=current_user.id
+    ).first_or_404()
 
     if request.method == 'POST':
 
@@ -458,6 +1014,7 @@ def edit_order(order_id):
         order.notes = request.form['notes']
 
         db.session.commit()
+        db.session.commit()
 
         return redirect('/orders')
 
@@ -470,7 +1027,10 @@ def edit_order(order_id):
 @tailor_required
 def delete_order(order_id):
 
-    order = Order.query.get_or_404(order_id)
+    order = Order.query.filter_by(
+        id=order_id,
+        tailor_id=current_user.id
+    ).first_or_404()
 
     db.session.delete(order)
     db.session.commit()

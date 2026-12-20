@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ profile.business_name }} | TailorConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<main class="dashboard">
+
+    <header class="dashboard-header">
+        <div>
+            <p class="eyebrow">TAILORCONNECT MARKETPLACE</p>
+            <h1>{{ profile.business_name }}</h1>
+            <p>{{ profile.description or 'Professional tailoring services.' }}</p>
+        </div>
+
+        <a href="/find-tailors">Back to Tailors</a>
+    </header>
+
+    <section class="content-card">
+
+        <h2>Business Information</h2>
+
+        <p>
+            <strong>Location:</strong>
+            {{ profile.city or 'Not specified' }}
+            {% if profile.state %}, {{ profile.state }}{% endif %}
+        </p>
+
+        <p>
+            <strong>Experience:</strong>
+            {% if profile.experience_years is not none %}
+                {{ profile.experience_years }} years
+            {% else %}
+                Not specified
+            {% endif %}
+        </p>
+
+        {% if profile.service_area %}
+            <p><strong>Service Area:</strong> {{ profile.service_area }}</p>
+        {% endif %}
+
+    </section>
+
+    <h2 class="section-heading">Services and Pricing</h2>
+
+    {% if services %}
+
+        <section class="action-grid">
+
+            {% for service in services %}
+
+                <article class="action-card">
+
+                    <h3>{{ service.service_name }}</h3>
+
+                    {% if service.description %}
+                        <p>{{ service.description }}</p>
+                    {% endif %}
+
+                    <p><strong>Price:</strong> ₹{{ "%.2f"|format(service.price) }}</p>
+
+                    <p>
+                        <strong>Estimated Completion:</strong>
+                        {{ service.estimated_days }} days
+                    </p>
+
+                    <a href="/book-order?service_id={{ service.id }}">
+                        Book This Service
+                    </a>
+
+                </article>
+
+            {% endfor %}
+
+        </section>
+
+    {% else %}
+
+        <div class="content-card">
+            <p>This tailor has no active services listed currently.</p>
+        </div>
+
+    {% endif %}
+
+    <p><a href="/customer">Back to Dashboard</a></p>
+
+</main>
+
+</body>
+</html>
