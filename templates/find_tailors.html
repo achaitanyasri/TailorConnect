@@ -41,6 +41,15 @@
 
                     <h3>{{ tailor.business_name }}</h3>
 
+                    {% if tailor.review_count > 0 %}
+                        <p>
+                            <strong>★ {{ tailor.average_rating }}/5</strong>
+                            <span>({{ tailor.review_count }} reviews)</span>
+                        </p>
+                    {% else %}
+                        <p>No reviews yet</p>
+                    {% endif %}
+
                     {% if tailor.description %}
                         <p>{{ tailor.description }}</p>
                     {% endif %}

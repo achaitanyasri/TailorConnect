@@ -256,7 +256,57 @@ class TailorProfile(db.Model):
     experience_years = db.Column(db.Integer)
     service_area = db.Column(db.String(150))
 
+class Review(db.Model):
+    __table_args__ = (
+        db.CheckConstraint(
+            'rating >= 1 AND rating <= 5',
+            name='check_review_rating'
+        ),
+    )
+    id = db.Column(db.Integer, primary_key=True)
 
+    order_id = db.Column(
+        db.Integer,
+        db.ForeignKey('order.id'),
+        unique=True,
+        nullable=False
+    )
+
+    customer_id = db.Column(
+        db.Integer,
+        db.ForeignKey('user.id'),
+        nullable=False
+    )
+
+    tailor_id = db.Column(
+        db.Integer,
+        db.ForeignKey('user.id'),
+        nullable=False
+    )
+
+    rating = db.Column(db.Integer, nullable=False)
+    comment = db.Column(db.Text)
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+    order = db.relationship(
+        'Order',
+        backref=db.backref('review', uselist=False)
+    )
+
+    customer = db.relationship(
+        'User',
+        foreign_keys=[customer_id]
+    )
+
+    tailor = db.relationship(
+        'User',
+        foreign_keys=[tailor_id]
+    )
 class TailorService(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
@@ -409,6 +459,17 @@ def find_tailors():
             active=True
         ).all()
 
+        reviews = Review.query.filter_by(
+            tailor_id=tailor.id
+        ).all()
+
+        review_count = len(reviews)
+
+        average_rating = (
+            round(sum(review.rating for review in reviews) / review_count, 1)
+            if review_count else 0
+        )
+
         tailor_list.append({
             'id': tailor.id,
             'business_name': profile.business_name,
@@ -416,6 +477,8 @@ def find_tailors():
             'city': profile.city,
             'state': profile.state,
             'experience_years': profile.experience_years,
+            'average_rating': average_rating,
+            'review_count': review_count,
             'services': services
         })
 
@@ -450,10 +513,24 @@ def public_tailor_profile(tailor_id):
         active=True
     ).order_by(TailorService.service_name).all()
 
+    reviews = Review.query.filter_by(
+        tailor_id=tailor.id
+    ).order_by(Review.created_at.desc()).all()
+
+    review_count = len(reviews)
+
+    average_rating = (
+        round(sum(review.rating for review in reviews) / review_count, 1)
+        if review_count else 0
+    )
+
     return render_template(
         'public_tailor_profile.html',
         tailor=tailor,
         profile=profile,
+        reviews=reviews,
+        average_rating=average_rating,
+        review_count=review_count,
         services=services
     )
 
@@ -828,6 +905,76 @@ def my_bookings():
         bookings=bookings
     )
 
+@app.route('/review-order/<int:order_id>', methods=['GET', 'POST'])
+@login_required
+def review_order(order_id):
+
+    if current_user.role != 'customer':
+        flash('Only customers can submit reviews.')
+        return redirect('/customer')
+
+    order = Order.query.filter_by(
+        id=order_id,
+        customer_id=current_user.id
+    ).first_or_404()
+
+    if order.status != 'Delivered':
+        flash('You can review an order only after delivery.')
+        return redirect('/my-bookings')
+
+    if not order.tailor_id or order.tailor_id == current_user.id:
+        flash('This order is not eligible for a review.')
+        return redirect('/my-bookings')
+
+    existing_review = Review.query.filter_by(
+        order_id=order.id
+    ).first()
+
+    if existing_review:
+        flash('You have already reviewed this order.')
+        return redirect('/my-bookings')
+
+    if request.method == 'POST':
+
+        try:
+            rating = int(request.form.get('rating', ''))
+        except (TypeError, ValueError):
+            rating = 0
+
+        comment = request.form.get('comment', '').strip()
+
+        if rating < 1 or rating > 5:
+            flash('Please select a rating between 1 and 5.')
+            return render_template(
+                'review_order.html',
+                order=order
+            )
+
+        if len(comment) > 1000:
+            flash('Review cannot exceed 1000 characters.')
+            return render_template(
+                'review_order.html',
+                order=order
+            )
+
+        review = Review(
+            order_id=order.id,
+            customer_id=current_user.id,
+            tailor_id=order.tailor_id,
+            rating=rating,
+            comment=comment
+        )
+
+        db.session.add(review)
+        db.session.commit()
+
+        flash('Thank you! Your review has been submitted.')
+        return redirect('/my-bookings')
+
+    return render_template(
+        'review_order.html',
+        order=order
+    )
 
 @app.route('/tailor')
 @login_required

@@ -46,6 +46,53 @@
 
     </section>
 
+    <section class="content-card">
+
+        <h2>Customer Ratings and Reviews</h2>
+
+        {% if review_count > 0 %}
+
+            <h3>★ {{ average_rating }}/5</h3>
+            <p>Based on {{ review_count }} customer reviews</p>
+
+            <hr>
+
+            {% for review in reviews %}
+
+                <div>
+                    <h4>
+                        ★ {{ review.rating }}/5
+                    </h4>
+
+                    <p>
+                        <strong>{{ review.customer.name }}</strong>
+                    </p>
+
+                    {% if review.comment %}
+                        <p>{{ review.comment }}</p>
+                    {% else %}
+                        <p>No written feedback provided.</p>
+                    {% endif %}
+
+                    <p>
+                        <small>{{ review.created_at.strftime('%d %b %Y') }}</small>
+                    </p>
+                </div>
+
+                {% if not loop.last %}
+                    <hr>
+                {% endif %}
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>This tailoring business has not received any reviews yet.</p>
+
+        {% endif %}
+
+    </section>
+
     <h2 class="section-heading">Services and Pricing</h2>
 
     {% if services %}

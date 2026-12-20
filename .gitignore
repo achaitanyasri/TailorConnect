@@ -36,3 +36,6 @@ htmlcov/
 
 # Private user uploads
 instance/uploads/
+
+# Local database backups
+instance/*.backup

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Tailor - TailorConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="page-container">
+
+    <header class="page-header">
+        <p class="eyebrow">CUSTOMER FEEDBACK</p>
+        <h1>Review Your Tailoring Experience</h1>
+        <p>Share your experience to help other customers.</p>
+    </header>
+
+    <nav class="page-nav">
+        <a href="/my-bookings">Back to My Bookings</a>
+        <a href="/customer">Dashboard</a>
+    </nav>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="alert">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="content-card">
+
+        <p class="product-category">BOOKING #{{ order.id }}</p>
+        <h2>{{ order.dress_type }}</h2>
+
+        <p>
+            <strong>Tailoring Business:</strong>
+            {{ order.tailor.tailor_profile[0].business_name
+                if order.tailor and order.tailor.tailor_profile
+                else (order.tailor.name if order.tailor else 'Unavailable') }}
+        </p>
+
+        <hr>
+
+        <form method="POST">
+
+            <label for="rating">Your Rating</label>
+
+            <select id="rating" name="rating" required>
+                <option value="">Select your rating</option>
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Very Good</option>
+                <option value="3">3 - Good</option>
+                <option value="2">2 - Fair</option>
+                <option value="1">1 - Poor</option>
+            </select>
+
+            <label for="comment">Your Feedback</label>
+
+            <textarea
+                id="comment"
+                name="comment"
+                rows="5"
+                maxlength="1000"
+                placeholder="Share your experience with this tailor..."
+            ></textarea>
+
+            <button type="submit" class="btn-primary">
+                Submit Review
+            </button>
+
+        </form>
+
+    </section>
+
+</div>
+
+</body>
+</html>
