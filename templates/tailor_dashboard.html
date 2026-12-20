@@ -1,51 +1,91 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Tailor Dashboard - TailorConnect</title>
+    <title>Tailor Dashboard | TailorConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 
-<h1>Tailor Dashboard</h1>
+    <main class="dashboard">
+        <header class="dashboard-header">
+            <div>
+                <p class="eyebrow">TAILOR WORKSPACE</p>
+                <h1>Dashboard</h1>
+                <p>Welcome back, {{ current_user.name }}.</p>
+            </div>
 
-<p>Welcome, {{ current_user.name }}</p>
+            <form action="/logout" method="POST">
+                <button type="submit">Logout</button>
+            </form>
+        </header>
 
-{% with messages = get_flashed_messages() %}
-    {% for message in messages %}
-        <p>{{ message }}</p>
-    {% endfor %}
-{% endwith %}
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="alert">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
 
-<h3>Orders Due Today: {{ due_today }}</h3>
-<h3>Orders Due Tomorrow: {{ due_tomorrow }}</h3>
-<h3>Overdue Orders: {{ overdue }}</h3>
-<h3>Pending Orders: {{ pending_orders }}</h3>
-<h3>Delivered Orders: {{ delivered_orders }}</h3>
-<h3>Total Orders: {{ total }}</h3>
+        <h2 class="section-heading">Business Overview</h2>
 
-<hr>
+        <section class="stats-grid">
+            <div class="stat-card">
+                <p>Due Today</p>
+                <h2>{{ due_today }}</h2>
+            </div>
 
-<a href="/products">Shop Tailoring Materials</a>
+            <div class="stat-card">
+                <p>Due Tomorrow</p>
+                <h2>{{ due_tomorrow }}</h2>
+            </div>
 
-<br><br>
+            <div class="stat-card">
+                <p>Overdue Orders</p>
+                <h2>{{ overdue }}</h2>
+            </div>
 
-<a href="/new-order">Create New Order</a>
+            <div class="stat-card">
+                <p>Pending Orders</p>
+                <h2>{{ pending_orders }}</h2>
+            </div>
 
-<br><br>
+            <div class="stat-card">
+                <p>Delivered Orders</p>
+                <h2>{{ delivered_orders }}</h2>
+            </div>
 
-<a href="/orders">View Orders</a>
+            <div class="stat-card">
+                <p>Total Orders</p>
+                <h2>{{ total }}</h2>
+            </div>
+        </section>
 
-<br><br>
+        <h2 class="section-heading">Manage Your Business</h2>
 
-<a href="/supply-orders">My Supply Orders</a>
+        <section class="action-grid">
+            <a class="action-card" href="/new-order">
+                <h3>Create New Order</h3>
+                <p>Add a customer order and record measurements.</p>
+            </a>
 
-<br><br>
+            <a class="action-card" href="/orders">
+                <h3>View Orders</h3>
+                <p>Manage orders, delivery dates and payment details.</p>
+            </a>
 
-<form action="/logout" method="POST">
-    <button type="submit">Logout</button>
-</form>
+            <a class="action-card" href="/products">
+                <h3>Shop Materials</h3>
+                <p>Browse and purchase tailoring supplies.</p>
+            </a>
+
+            <a class="action-card" href="/supply-orders">
+                <h3>My Supply Orders</h3>
+                <p>Track your purchased materials.</p>
+            </a>
+        </section>
+
+    </main>
 
 </body>
 </html>

@@ -1,34 +1,50 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Customer Dashboard - TailorConnect</title>
+    <title>Customer Dashboard | TailorConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 
-<h1>Customer Dashboard</h1>
+    <main class="dashboard">
 
-<p>Welcome, {{ current_user.name }}</p>
+        <header class="dashboard-header">
+            <div>
+                <p class="eyebrow">CUSTOMER WORKSPACE</p>
+                <h1>Welcome, {{ current_user.name }}</h1>
+                <p>Manage your tailoring bookings in one place.</p>
+            </div>
 
-{% with messages = get_flashed_messages() %}
-    {% for message in messages %}
-        <p>{{ message }}</p>
-    {% endfor %}
-{% endwith %}
+            <form action="/logout" method="POST">
+                <button type="submit">Logout</button>
+            </form>
+        </header>
 
-<a href="/book-order">Book Tailor Service</a>
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="alert">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
 
-<br><br>
+        <h2 class="section-heading">What would you like to do?</h2>
 
-<a href="/my-bookings">View My Bookings</a>
+        <section class="action-grid">
 
-<br><br>
+            <a class="action-card" href="/book-order">
+                <h3>Book a Tailoring Service</h3>
+                <p>Request blouse stitching, dress stitching, alterations and more.</p>
+            </a>
 
-<form action="/logout" method="POST">
-    <button type="submit">Logout</button>
-</form>
+            <a class="action-card" href="/my-bookings">
+                <h3>My Bookings</h3>
+                <p>Track your booking status, measurements and payment details.</p>
+            </a>
+
+        </section>
+
+    </main>
 
 </body>
 </html>

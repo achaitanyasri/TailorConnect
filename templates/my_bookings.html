@@ -1,61 +1,81 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Bookings - TailorConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 
-<h1>My Bookings</h1>
+<div class="page-container">
 
-<p>Welcome, {{ current_user.name }}</p>
+    <header class="page-header">
+        <p class="eyebrow">CUSTOMER WORKSPACE</p>
+        <h1>My Bookings</h1>
+        <p>Track your tailoring requests and payment details.</p>
+    </header>
 
-{% with messages = get_flashed_messages() %}
-    {% for message in messages %}
-        <p>{{ message }}</p>
+    <nav class="page-nav">
+        <a href="/customer">Dashboard</a>
+        <a href="/book-order">Book Another Service</a>
+    </nav>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="alert">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    {% for order in bookings %}
+
+    <section class="content-card booking-card">
+
+        <div class="order-header">
+            <div>
+                <p class="product-category">BOOKING #{{ order.id }}</p>
+                <h2>{{ order.dress_type }}</h2>
+                <p>Delivery Date: {{ order.delivery_date }}</p>
+            </div>
+
+            <span class="booking-status">{{ order.status }}</span>
+        </div>
+
+        <h3>Measurements</h3>
+
+        <div class="booking-details-grid">
+            <p><strong>Bust:</strong> {{ order.bust or 'Not provided' }}</p>
+            <p><strong>Waist:</strong> {{ order.waist or 'Not provided' }}</p>
+            <p><strong>Hip:</strong> {{ order.hip or 'Not provided' }}</p>
+            <p><strong>Shoulder:</strong> {{ order.shoulder or 'Not provided' }}</p>
+        </div>
+
+        <h3>Design Details</h3>
+        <p>{{ order.notes or 'No additional details provided.' }}</p>
+
+        <hr>
+
+        <h3>Payment Details</h3>
+
+        <div class="booking-details-grid">
+            <p><strong>Total Amount:</strong> ₹{{ "%.2f"|format(order.amount) }}</p>
+            <p><strong>Advance Paid:</strong> ₹{{ "%.2f"|format(order.advance_paid) }}</p>
+            <p><strong>Balance Due:</strong> ₹{{ "%.2f"|format(order.amount - order.advance_paid) }}</p>
+        </div>
+
+    </section>
+
+    {% else %}
+
+    <div class="empty-state">
+        <h2>No bookings yet</h2>
+        <p>Your tailoring bookings will appear here.</p>
+        <a href="/book-order" class="btn-primary">Book a Service</a>
+    </div>
+
     {% endfor %}
-{% endwith %}
 
-<a href="/book-order">Book Another Service</a>
-<br><br>
-<a href="/customer">Back to Dashboard</a>
-
-<hr>
-
-{% for order in bookings %}
-
-<h3>{{ order.dress_type }}</h3>
-
-<p>Booking ID: {{ order.id }}</p>
-<p>Delivery Date: {{ order.delivery_date }}</p>
-<p>Status: <strong>{{ order.status }}</strong></p>
-
-<p>Measurements:</p>
-<ul>
-    <li>Bust: {{ order.bust or 'Not provided' }}</li>
-    <li>Waist: {{ order.waist or 'Not provided' }}</li>
-    <li>Hip: {{ order.hip or 'Not provided' }}</li>
-    <li>Shoulder: {{ order.shoulder or 'Not provided' }}</li>
-</ul>
-
-<p>Design Details: {{ order.notes or 'None' }}</p>
-
-<h4>Payment Details</h4>
-
-<p>Total Amount: ₹{{ "%.2f"|format(order.amount) }}</p>
-
-<p>Advance Paid: ₹{{ "%.2f"|format(order.advance_paid) }}</p>
-
-<p>Balance Due: ₹{{ "%.2f"|format(order.amount - order.advance_paid) }}</p>
-<hr>
-
-{% else %}
-
-<p>You have not submitted any bookings yet.</p>
-
-{% endfor %}
+</div>
 
 </body>
 </html>

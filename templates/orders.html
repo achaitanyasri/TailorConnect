@@ -1,70 +1,125 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Orders - TailorConnect</title>
+    <title>Manage Orders - TailorConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 
-<h1>Orders</h1>
+<div class="page-container">
 
-<a href="/new-order">Create Order</a>
-<br><br>
+    <header class="page-header">
+        <p class="eyebrow">TAILOR WORKSPACE</p>
+        <h1>Manage Orders</h1>
+        <p>View customer orders, update progress and manage deliveries.</p>
+    </header>
 
-<a href="/tailor">Back to Dashboard</a>
+    <nav class="page-nav">
+        <a href="/tailor">Dashboard</a>
+        <a href="/new-order">Create New Order</a>
+        <a href="/products">Shop Materials</a>
+        <a href="/supply-orders">Supply Orders</a>
+    </nav>
 
-<hr>
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="alert">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
 
-{% with messages = get_flashed_messages() %}
-    {% for message in messages %}
-        <p>{{ message }}</p>
+    {% for order in orders %}
+
+    <section class="content-card managed-order-card">
+
+        <div class="order-header">
+            <div>
+                <p class="product-category">ORDER #{{ order.id }}</p>
+                <h2>{{ order.customer_name }}</h2>
+                <p>{{ order.dress_type }}</p>
+            </div>
+
+            <span class="booking-status">{{ order.status }}</span>
+        </div>
+
+        <div class="order-section">
+            <h3>Customer Information</h3>
+            <div class="booking-details-grid">
+                <p><strong>Phone:</strong> {{ order.phone }}</p>
+                <p><strong>Delivery:</strong> {{ order.delivery_date }}</p>
+            </div>
+        </div>
+
+        <div class="order-section">
+            <h3>Measurements</h3>
+            <div class="booking-details-grid">
+                <p><strong>Bust:</strong> {{ order.bust or 'Not provided' }}</p>
+                <p><strong>Waist:</strong> {{ order.waist or 'Not provided' }}</p>
+                <p><strong>Hip:</strong> {{ order.hip or 'Not provided' }}</p>
+                <p><strong>Shoulder:</strong> {{ order.shoulder or 'Not provided' }}</p>
+            </div>
+        </div>
+
+        <div class="order-section">
+            <h3>Payment Details</h3>
+            <div class="booking-details-grid">
+                <p><strong>Total:</strong> ₹{{ "%.2f"|format(order.amount) }}</p>
+                <p><strong>Advance:</strong> ₹{{ "%.2f"|format(order.advance_paid) }}</p>
+                <p><strong>Balance:</strong> ₹{{ "%.2f"|format(order.amount - order.advance_paid) }}</p>
+            </div>
+        </div>
+
+        <div class="order-section">
+            <h3>Design Notes</h3>
+            <p>{{ order.notes or 'No additional notes.' }}</p>
+        </div>
+
+        <hr>
+
+        <div class="order-actions">
+            <h3>Manage Order</h3>
+
+            <div class="order-action-links">
+                <a href="/edit-order/{{ order.id }}" class="btn-primary">
+                    Edit Order
+                </a>
+
+                <form action="/delete-order/{{ order.id }}" method="POST"
+                      onsubmit="return confirm('Are you sure you want to delete this order?');">
+                    <button type="submit" class="danger-button">
+                        Delete Order
+                    </button>
+                </form>
+            </div>
+
+            <h4>Update Order Status</h4>
+
+            <div class="status-actions">
+                {% for status in ['Pending', 'Cutting', 'Stitching', 'Ready', 'Delivered'] %}
+                    <form action="/update-status/{{ order.id }}/{{ status }}" method="POST">
+                        <button type="submit"
+                                class="status-button {% if order.status == status %}current-status{% endif %}">
+                            {{ status }}
+                        </button>
+                    </form>
+                {% endfor %}
+            </div>
+        </div>
+
+    </section>
+
+    {% else %}
+
+    <div class="empty-state">
+        <h2>No orders available</h2>
+        <p>Create your first customer order to get started.</p>
+        <a href="/new-order" class="btn-primary">Create New Order</a>
+    </div>
+
     {% endfor %}
-{% endwith %}
 
-{% for order in orders %}
-
-<h3>{{ order.customer_name }}</h3>
-
-<p>Phone: {{ order.phone }}</p>
-<p>Dress: {{ order.dress_type }}</p>
-<p>Delivery: {{ order.delivery_date }}</p>
-
-<p>Amount: ₹{{ order.amount }}</p>
-<p>Advance: ₹{{ order.advance_paid }}</p>
-<p>Balance: ₹{{ order.amount - order.advance_paid }}</p>
-
-<p>Notes: {{ order.notes }}</p>
-
-<p>Bust: {{ order.bust }}</p>
-<p>Waist: {{ order.waist }}</p>
-<p>Hip: {{ order.hip }}</p>
-<p>Shoulder: {{ order.shoulder }}</p>
-
-<a href="/edit-order/{{ order.id }}">Edit Order</a>
-
-<form action="/delete-order/{{ order.id }}" method="POST"
-      onsubmit="return confirm('Are you sure you want to delete this order?');">
-    <button type="submit">Delete</button>
-</form>
-
-<p>Status: {{ order.status }}</p>
-
-{% for status in ['Pending', 'Cutting', 'Stitching', 'Ready', 'Delivered'] %}
-    <form action="/update-status/{{ order.id }}/{{ status }}" method="POST"
-          style="display:inline;">
-        <button type="submit">{{ status }}</button>
-    </form>
-{% endfor %}
-
-<hr>
-
-{% else %}
-
-<p>No orders available.</p>
-
-{% endfor %}
+</div>
 
 </body>
 </html>

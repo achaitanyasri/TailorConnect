@@ -1,78 +1,104 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Shopping Cart | TailorConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 
-    <h1>Shopping Cart</h1>
+    <main class="page-container">
 
-    {% with messages = get_flashed_messages() %}
-        {% for message in messages %}
-            <p style="color: green;">{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
+        <header class="page-header">
+            <p class="eyebrow">YOUR SUPPLY SELECTION</p>
+            <h1>Shopping Cart</h1>
+            <p>Review your materials before placing your order.</p>
+        </header>
 
-    <a href="/products">Continue Shopping</a> |
-    <a href="/supply-orders">My Supply Orders</a>
-
-    {% if items %}
-
-        <table border="1" cellpadding="10">
-            <tr>
-                <th>Product</th>
-                <th>Unit Price</th>
-                <th>Quantity</th>
-                <th>Subtotal</th>
-                <th>Action</th>
-            </tr>
-
-            {% for item in items %}
-            <tr>
-                <td>{{ item.product.name }}</td>
-
-                <td>
-                    ₹{{ "%.2f"|format(item.product.price) }}
-                </td>
-
-                <td>
-                    <form action="/update-cart/{{ item.product.id }}" method="POST">
-                        <input
-                            type="number"
-                            name="quantity"
-                            value="{{ item.quantity }}"
-                            min="1"
-                            max="{{ item.product.stock }}"
-                            required
-                        >
-                        <button type="submit">Update</button>
-                    </form>
-                </td>
-
-                <td>
-                    ₹{{ "%.2f"|format(item.subtotal) }}
-                </td>
-
-                <td>
-                    <form action="/remove-from-cart/{{ item.product.id }}" method="POST">
-                        <button type="submit">Remove</button>
-                    </form>
-                </td>
-            </tr>
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="alert">{{ message }}</div>
             {% endfor %}
+        {% endwith %}
 
-        </table>
+        <nav class="page-nav">
+            <a href="/products">Continue Shopping</a>
+            <a href="/supply-orders">My Supply Orders</a>
+            <a href="/tailor">Dashboard</a>
+        </nav>
 
-        <h2>Total: ₹{{ "%.2f"|format(total) }}</h2>
-        <form action="/checkout" method="POST">
-            <button type="submit">Place Order</button>
-        </form>
+        {% if items %}
 
-    {% else %}
-        <p>Your cart is empty.</p>
-    {% endif %}
+            <section class="content-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Unit Price</th>
+                            <th>Quantity</th>
+                            <th>Subtotal</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item.product.name }}</td>
+
+                            <td>
+                                ₹{{ "%.2f"|format(item.product.price) }}
+                            </td>
+
+                            <td>
+                                <form action="/update-cart/{{ item.product.id }}" method="POST">
+                                    <input
+                                        type="number"
+                                        name="quantity"
+                                        value="{{ item.quantity }}"
+                                        min="1"
+                                        max="{{ item.product.stock }}"
+                                        required
+                                    >
+                                    <button type="submit">Update</button>
+                                </form>
+                            </td>
+
+                            <td>
+                                ₹{{ "%.2f"|format(item.subtotal) }}
+                            </td>
+
+                            <td>
+                                <form action="/remove-from-cart/{{ item.product.id }}" method="POST">
+                                    <button type="submit" class="danger-button">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <p class="total-amount">
+                    Total: ₹{{ "%.2f"|format(total) }}
+                </p>
+
+                <form action="/checkout" method="POST">
+                    <button type="submit">Place Order</button>
+                </form>
+            </section>
+
+        {% else %}
+
+            <section class="empty-state">
+                <h2>Your cart is empty</h2>
+                <p>Browse the materials catalogue to find what you need.</p>
+                <a href="/products">Explore Materials</a>
+            </section>
+
+        {% endif %}
+
+    </main>
 
 </body>
 </html>

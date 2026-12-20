@@ -1,63 +1,90 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>My Supply Orders | TailorConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 
-    <h1>My Supply Orders</h1>
+    <main class="page-container">
 
-    {% with messages = get_flashed_messages() %}
-        {% for message in messages %}
-            <p style="color: green;">{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
+        <header class="page-header">
+            <p class="eyebrow">PURCHASE HISTORY</p>
+            <h1>My Supply Orders</h1>
+            <p>View and track your tailoring material purchases.</p>
+        </header>
 
-    <a href="/products">Shop Materials</a> |
-    <a href="/tailor">Back to Dashboard</a>
-
-    {% for order in orders %}
-
-        <hr>
-
-        <h2>Order #{{ order.id }}</h2>
-
-        <p>
-            Date:
-            {{ order.order_date.strftime('%d-%m-%Y %I:%M %p') }}
-        </p>
-
-        <p>Status: {{ order.status }}</p>
-
-        <table border="1" cellpadding="10">
-            <tr>
-                <th>Product</th>
-                <th>Quantity</th>
-                <th>Unit Price</th>
-                <th>Subtotal</th>
-            </tr>
-
-            {% for item in order_items[order.id] %}
-            <tr>
-                <td>{{ item.product.name }}</td>
-                <td>{{ item.quantity }}</td>
-                <td>₹{{ "%.2f"|format(item.unit_price) }}</td>
-                <td>
-                    ₹{{ "%.2f"|format(item.quantity * item.unit_price) }}
-                </td>
-            </tr>
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="alert">{{ message }}</div>
             {% endfor %}
-        </table>
+        {% endwith %}
 
-        <h3>
-            Total: ₹{{ "%.2f"|format(order.total_amount) }}
-        </h3>
+        <nav class="page-nav">
+            <a href="/products">Shop Materials</a>
+            <a href="/cart">Shopping Cart</a>
+            <a href="/tailor">Dashboard</a>
+        </nav>
 
-    {% else %}
-        <p>You haven't placed any supply orders yet.</p>
-    {% endfor %}
+        {% for order in orders %}
+
+            <section class="content-card supply-order-card">
+
+                <div class="order-header">
+                    <div>
+                        <p class="eyebrow">SUPPLY ORDER</p>
+                        <h2>Order #{{ order.id }}</h2>
+                        <p>
+                            {{ order.order_date.strftime('%d-%m-%Y %I:%M %p') }}
+                        </p>
+                    </div>
+
+                    <span class="order-status">{{ order.status }}</span>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in order_items[order.id] %}
+                        <tr>
+                            <td>{{ item.product.name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>₹{{ "%.2f"|format(item.unit_price) }}</td>
+                            <td>
+                                ₹{{ "%.2f"|format(item.quantity * item.unit_price) }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <p class="total-amount">
+                    Total: ₹{{ "%.2f"|format(order.total_amount) }}
+                </p>
+
+            </section>
+
+        {% else %}
+
+            <section class="empty-state">
+                <h2>No supply orders yet</h2>
+                <p>Your purchased materials will appear here.</p>
+                <a href="/products">Browse Materials</a>
+            </section>
+
+        {% endfor %}
+
+    </main>
 
 </body>
 </html>

@@ -1,53 +1,68 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Materials | TailorConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 
-    <h1>Tailoring Materials</h1>
+    <main class="page-container">
 
-    {% with messages = get_flashed_messages() %}
-        {% for message in messages %}
-            <p style="color: green; background-color: #e8f5e9; padding: 12px;">
-                {{ message }}
-            </p>
-        {% endfor %}
-    {% endwith %}
+        <header class="page-header">
+            <p class="eyebrow">TAILOR SUPPLY STORE</p>
+            <h1>Tailoring Materials</h1>
+            <p>Everything you need to keep your tailoring work running.</p>
+        </header>
 
-    <p>Browse and purchase tailoring supplies.</p>
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="alert">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
 
-    <a href="/tailor">Back to Dashboard</a>
-    <a href="/cart">View Cart</a>
-    <a href="/supply-orders">My Supply Orders</a>
+        <nav class="page-nav">
+            <a href="/tailor">Dashboard</a>
+            <a href="/cart">View Cart</a>
+            <a href="/supply-orders">My Supply Orders</a>
+        </nav>
 
-    {% for product in products %}
-        <hr>
+        <section class="product-grid">
+            {% for product in products %}
+                <article class="product-card">
 
-        <h2>{{ product.name }}</h2>
+                    <p class="product-category">{{ product.category }}</p>
 
-        <p>Category: {{ product.category }}</p>
-        <p>{{ product.description }}</p>
-        <p>Price: ₹{{ "%.2f"|format(product.price) }}</p>
+                    <h2>{{ product.name }}</h2>
 
-        {% if product.stock > 0 %}
-            <p style="color: green;">
-                In Stock: {{ product.stock }}
-            </p>
+                    <p class="product-description">
+                        {{ product.description }}
+                    </p>
 
-            <form action="/add-to-cart/{{ product.id }}" method="POST">
-                <button type="submit">Add to Cart</button>
-            </form>
+                    <p class="product-price">
+                        ₹{{ "%.2f"|format(product.price) }}
+                    </p>
 
-        {% else %}
-            <p style="color: red;">Out of Stock</p>
-        {% endif %}
+                    {% if product.stock > 0 %}
+                        <p class="stock-available">
+                            In Stock: {{ product.stock }}
+                        </p>
 
-    {% else %}
-        <p>No materials available.</p>
-    {% endfor %}
+                        <form action="/add-to-cart/{{ product.id }}" method="POST">
+                            <button type="submit">Add to Cart</button>
+                        </form>
+                    {% else %}
+                        <p class="stock-unavailable">Out of Stock</p>
+                    {% endif %}
+
+                </article>
+            {% else %}
+                <p>No materials available currently.</p>
+            {% endfor %}
+        </section>
+
+    </main>
 
 </body>
 </html>

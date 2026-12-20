@@ -1,80 +1,95 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Book a Service - TailorConnect</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Book a Service | TailorConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 
-<h1>Book a Tailoring Service</h1>
+    <main class="form-container">
 
-<p>Customer: {{ current_user.name }}</p>
-<p>Phone: {{ current_user.phone }}</p>
+        <header class="page-header">
+            <p class="eyebrow">PERSONALISED TAILORING</p>
+            <h1>Book a Tailoring Service</h1>
+            <p>Submit your requirements and preferred delivery date.</p>
+        </header>
 
-{% with messages = get_flashed_messages() %}
-    {% for message in messages %}
-        <p>{{ message }}</p>
-    {% endfor %}
-{% endwith %}
+        <section class="content-card">
 
-<form action="/book-order" method="POST">
+            <div class="customer-info">
+                <p><strong>Customer:</strong> {{ current_user.name }}</p>
+                <p><strong>Phone:</strong> {{ current_user.phone }}</p>
+            </div>
 
-    <label>Dress Type:</label><br>
-    <select name="dress_type" required>
-        <option value="">Select a service</option>
-        <option value="Blouse Stitching">Blouse Stitching</option>
-        <option value="Chudi / Salwar">Chudi / Salwar</option>
-        <option value="Kurti Stitching">Kurti Stitching</option>
-        <option value="Dress Stitching">Dress Stitching</option>
-        <option value="Saree Fall Stitching">Saree Fall Stitching</option>
-        <option value="Alterations">Alterations</option>
-        <option value="Other">Other</option>
-    </select>
+            {% with messages = get_flashed_messages() %}
+                {% for message in messages %}
+                    <div class="alert">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
 
-    <br><br>
+            <form action="/book-order" method="POST">
 
-    <label>Delivery Date:</label><br>
-    <input type="date" name="delivery_date" required
-           min="{{ today }}">
-    
-    <br><br>
+                <h2>Service Details</h2>
 
-    <h3>Measurements (in inches)</h3>
+                <label>Dress Type
+                    <select name="dress_type" required>
+                        <option value="">Select a service</option>
+                        <option value="Blouse Stitching">Blouse Stitching</option>
+                        <option value="Chudi / Salwar">Chudi / Salwar</option>
+                        <option value="Kurti Stitching">Kurti Stitching</option>
+                        <option value="Dress Stitching">Dress Stitching</option>
+                        <option value="Saree Fall Stitching">Saree Fall Stitching</option>
+                        <option value="Alterations">Alterations</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </label>
 
-    <label>Bust:</label><br>
-    <input type="number" name="bust" step="0.1" min="0">
+                <label>Preferred Delivery Date
+                    <input type="date" name="delivery_date" required min="{{ today }}">
+                </label>
 
-    <br><br>
+                <hr>
 
-    <label>Waist:</label><br>
-    <input type="number" name="waist" step="0.1" min="0">
+                <h2>Measurements</h2>
+                <p>All measurements are in inches. Leave fields blank if unavailable.</p>
 
-    <br><br>
+                <div class="measurement-grid">
+                    <label>Bust
+                        <input type="number" name="bust" step="0.1" min="0" placeholder="Bust">
+                    </label>
 
-    <label>Hip:</label><br>
-    <input type="number" name="hip" step="0.1" min="0">
+                    <label>Waist
+                        <input type="number" name="waist" step="0.1" min="0" placeholder="Waist">
+                    </label>
 
-    <br><br>
+                    <label>Hip
+                        <input type="number" name="hip" step="0.1" min="0" placeholder="Hip">
+                    </label>
 
-    <label>Shoulder:</label><br>
-    <input type="number" name="shoulder" step="0.1" min="0">
+                    <label>Shoulder
+                        <input type="number" name="shoulder" step="0.1" min="0" placeholder="Shoulder">
+                    </label>
+                </div>
 
-    <br><br>
+                <hr>
 
-    <label>Design Details / Special Instructions:</label><br>
-    <textarea name="notes" rows="5" cols="35"></textarea>
+                <h2>Design Requirements</h2>
 
-    <br><br>
+                <label>Design Details / Special Instructions
+                    <textarea name="notes" rows="5" placeholder="Describe your preferred design, fabric details or other requirements..."></textarea>
+                </label>
 
-    <button type="submit">Submit Booking</button>
+                <button type="submit">Submit Booking</button>
 
-</form>
+            </form>
 
-<br>
+        </section>
 
-<a href="/customer">Back to Dashboard</a>
+        <a href="/customer">Back to Dashboard</a>
+
+    </main>
 
 </body>
 </html>

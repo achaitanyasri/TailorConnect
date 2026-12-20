@@ -3,130 +3,154 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>New Order</title>
+    <title>New Order - TailorConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 
-<h1>Create New Order</h1>
+<div class="page-container">
 
-<h2>Check Delivery Date First</h2>
+    <header class="page-header">
+        <p class="eyebrow">TAILOR WORKSPACE</p>
+        <h1>Create New Order</h1>
+        <p>Record customer details, measurements and delivery information.</p>
+    </header>
 
-<form action="/check-date" method="POST">
+    <nav class="page-nav">
+        <a href="/tailor">Dashboard</a>
+        <a href="/orders">View Orders</a>
+        <a href="/products">Shop Materials</a>
+    </nav>
 
-    <label for="check_delivery_date">Delivery Date</label>
-    <input
-        type="date"
-        id="check_delivery_date"
-        name="delivery_date"
-        title="Delivery Date"
-        required>
+    <section class="content-card">
+        <h2>Check Delivery Availability</h2>
+        <p>Check the selected delivery date before creating the order.</p>
 
-    <button type="submit">
-        Check Availability
-    </button>
+        <form action="/check-date" method="POST" class="availability-form">
 
-</form>
+            <label for="check_delivery_date">Delivery Date</label>
+            <input type="date"
+                   id="check_delivery_date"
+                   name="delivery_date"
+                   required>
 
-<hr>
+            <button type="submit">Check Availability</button>
 
-{% if warning %}
-    <h3 style="color:red;">
-        {{ warning }}
-    </h3>
-{% endif %}
+        </form>
 
-<form method="POST">
+        {% if warning %}
+            <div class="alert availability-warning">
+                {{ warning }}
+            </div>
+        {% endif %}
+    </section>
 
-    <input type="text"
-           name="customer_name"
-           placeholder="Customer Name"
-           required>
+    <form method="POST" class="content-card order-form">
 
-    <br><br>
+        <h2>Customer Information</h2>
 
-    <input type="text"
-           name="phone"
-           placeholder="Phone Number"
-           required>
+        <div class="order-form-grid">
 
-    <br><br>
+            <div>
+                <label for="customer_name">Customer Name</label>
+                <input type="text" id="customer_name"
+                       name="customer_name"
+                       placeholder="Enter customer name" required>
+            </div>
 
-    <input type="text"
-           name="dress_type"
-           placeholder="Dress Type"
-           required>
+            <div>
+                <label for="phone">Phone Number</label>
+                <input type="text" id="phone"
+                       name="phone"
+                       placeholder="Enter phone number" required>
+            </div>
 
-    <br><br>
+            <div>
+                <label for="dress_type">Dress Type</label>
+                <input type="text" id="dress_type"
+                       name="dress_type"
+                       placeholder="e.g. Blouse, Kurti, Chudi" required>
+            </div>
 
-    <label for="delivery_date">Delivery Date</label>
-    <input type="date"
-           id="delivery_date"
-           name="delivery_date"
-           title="Delivery Date"
-           required>
+            <div>
+                <label for="delivery_date">Delivery Date</label>
+                <input type="date" id="delivery_date"
+                       name="delivery_date" required>
+            </div>
 
-    <br><br>
+        </div>
 
-    <input type="number"
-           name="amount"
-           placeholder="Amount"
-           required>
+        <hr>
 
-    <br><br>
+        <h2>Payment Information</h2>
 
-    <input type="number"
-           name="advance_paid"
-           placeholder="Advance Paid"
-           required>
+        <div class="order-form-grid">
 
-    <br><br>
+            <div>
+                <label for="amount">Total Amount (₹)</label>
+                <input type="number" id="amount"
+                       name="amount" min="0" step="0.01"
+                       placeholder="Enter total amount" required>
+            </div>
 
-    <h3>Measurements</h3>
+            <div>
+                <label for="advance_paid">Advance Paid (₹)</label>
+                <input type="number" id="advance_paid"
+                       name="advance_paid" min="0" step="0.01"
+                       placeholder="Enter advance amount" required>
+            </div>
 
-    <input type="number"
-       step="0.1"
-       name="bust"
-       placeholder="Bust"
-       required>
+        </div>
 
-    <br><br>
+        <hr>
 
-    <input type="number"
-       step="0.1"
-       name="waist"
-       placeholder="Waist"
-       required>
+        <h2>Customer Measurements</h2>
+        <p class="form-hint">Enter measurements in your preferred unit.</p>
 
-    <br><br>
+        <div class="order-form-grid">
 
-    <input type="number"
-       step="0.1"
-       name="hip"
-       placeholder="Hip"
-       required>
+            <div>
+                <label for="bust">Bust</label>
+                <input type="number" step="0.1" id="bust"
+                       name="bust" placeholder="Bust measurement" required>
+            </div>
 
-    <br><br>
+            <div>
+                <label for="waist">Waist</label>
+                <input type="number" step="0.1" id="waist"
+                       name="waist" placeholder="Waist measurement" required>
+            </div>
 
-    <input type="number"
-       step="0.1"
-       name="shoulder"
-       placeholder="Shoulder"
-       required>
+            <div>
+                <label for="hip">Hip</label>
+                <input type="number" step="0.1" id="hip"
+                       name="hip" placeholder="Hip measurement" required>
+            </div>
 
-    <br><br>
+            <div>
+                <label for="shoulder">Shoulder</label>
+                <input type="number" step="0.1" id="shoulder"
+                       name="shoulder" placeholder="Shoulder measurement" required>
+            </div>
 
-    <textarea
-        name="notes"
-        placeholder="Design Notes">
-    </textarea>
+        </div>
 
-    <br><br>
+        <hr>
 
-    <button type="submit">
-        Save Order
-    </button>
+        <h2>Design Details</h2>
 
-</form>
+        <label for="notes">Design Notes</label>
+        <textarea id="notes" name="notes"
+                  rows="4"
+                  placeholder="Enter design preferences, fabric details, special instructions..."></textarea>
+
+        <button type="submit" class="order-submit-button">
+            Save Order
+        </button>
+
+    </form>
+
+</div>
 
 </body>
 </html>

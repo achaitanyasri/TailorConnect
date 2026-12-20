@@ -1,31 +1,57 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Availability</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Date Availability - TailorConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 
-<h1>Date Availability</h1>
+<div class="page-container">
 
-<p>Date: {{ selected_date }}</p>
+    <header class="page-header">
+        <p class="eyebrow">TAILOR WORKSPACE</p>
+        <h1>Delivery Date Availability</h1>
+        <p>Review the workload before confirming a new order.</p>
+    </header>
 
-<p>Orders already booked: {{ count }}</p>
+    <nav class="page-nav">
+        <a href="/tailor">Dashboard</a>
+        <a href="/new-order">New Order</a>
+        <a href="/orders">View Orders</a>
+    </nav>
 
-{% if count >= 5 %}
-    <h2 style="color:red;">
-        Busy Day
-    </h2>
-{% else %}
-    <h2 style="color:green;">
-        Available
-    </h2>
-{% endif %}
+    <section class="content-card availability-card">
 
-<a href="/new-order">
-    Continue Creating Order
-</a>
+        <p class="product-category">SELECTED DELIVERY DATE</p>
+        <h2>{{ selected_date }}</h2>
+
+        <div class="availability-count">
+            <span>{{ count }}</span>
+            <p>Orders already booked</p>
+        </div>
+
+        {% if count >= 5 %}
+            <div class="availability-result busy-result">
+                <h2>Busy Day</h2>
+                <p>This date has reached the current booking threshold.</p>
+                <p>Consider choosing another delivery date.</p>
+            </div>
+        {% else %}
+            <div class="availability-result available-result">
+                <h2>Available</h2>
+                <p>This date is currently below the booking threshold.</p>
+            </div>
+        {% endif %}
+
+        <a href="/new-order" class="btn-primary availability-link">
+            Continue Creating Order
+        </a>
+
+    </section>
+
+</div>
 
 </body>
 </html>

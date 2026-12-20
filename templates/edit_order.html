@@ -1,126 +1,136 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Edit Order</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Order - TailorConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 
-<h1>Edit Order</h1>
+<div class="page-container">
 
-{% with messages = get_flashed_messages() %}
-    {% for message in messages %}
-        <p style="color: red;">{{ message }}</p>
-    {% endfor %}
-{% endwith %}
+    <header class="page-header">
+        <p class="eyebrow">TAILOR WORKSPACE</p>
+        <h1>Edit Order #{{ order.id }}</h1>
+        <p>Update customer information, measurements and payment details.</p>
+    </header>
 
-<form method="POST">
+    <nav class="page-nav">
+        <a href="/tailor">Dashboard</a>
+        <a href="/orders">Back to Orders</a>
+    </nav>
 
-    <label for="customer_name">Customer Name</label>
-    <input id="customer_name"
-           type="text"
-           name="customer_name"
-           value="{{ order.customer_name }}"
-           required>
+    <form method="POST" class="content-card order-form">
 
-    <br><br>
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="alert">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
 
-    <label for="phone">Phone</label>
-    <input id="phone"
-           type="text"
-           name="phone"
-           value="{{ order.phone }}"
-           required>
+        <h2>Customer Information</h2>
 
-    <br><br>
+        <div class="order-form-grid">
 
-    <label for="dress_type">Dress Type</label>
-    <input id="dress_type"
-           type="text"
-           name="dress_type"
-           value="{{ order.dress_type }}"
-           required>
+            <div>
+                <label for="customer_name">Customer Name</label>
+                <input id="customer_name" type="text"
+                       name="customer_name"
+                       value="{{ order.customer_name }}" required>
+            </div>
 
-    <br><br>
+            <div>
+                <label for="phone">Phone</label>
+                <input id="phone" type="text"
+                       name="phone"
+                       value="{{ order.phone }}" required>
+            </div>
 
-    <label for="bust">Bust</label>
-    <input id="bust"
-           type="number"
-           step="0.1"
-           name="bust"
-           value="{{ order.bust }}"
-           required>
+            <div>
+                <label for="dress_type">Dress Type</label>
+                <input id="dress_type" type="text"
+                       name="dress_type"
+                       value="{{ order.dress_type }}" required>
+            </div>
 
-    <br><br>
+            <div>
+                <label for="delivery_date">Delivery Date</label>
+                <input id="delivery_date" type="date"
+                       name="delivery_date"
+                       value="{{ order.delivery_date }}" required>
+            </div>
 
-    <label for="waist">Waist</label>
-    <input id="waist"
-           type="number"
-           step="0.1"
-           name="waist"
-           value="{{ order.waist }}"
-           required>
+        </div>
 
-    <br><br>
+        <hr>
 
-    <label for="hip">Hip</label>
-    <input id="hip"
-           type="number"
-           step="0.1"
-           name="hip"
-           value="{{ order.hip }}"
-           required>
+        <h2>Measurements</h2>
 
-    <br><br>
+        <div class="order-form-grid">
 
-    <label for="shoulder">Shoulder</label>
-    <input id="shoulder"
-           type="number"
-           step="0.1"
-           name="shoulder"
-           value="{{ order.shoulder }}"
-           required>
+            <div>
+                <label for="bust">Bust</label>
+                <input id="bust" type="number" step="0.1"
+                       name="bust" value="{{ order.bust }}" required>
+            </div>
 
-    <br><br>
+            <div>
+                <label for="waist">Waist</label>
+                <input id="waist" type="number" step="0.1"
+                       name="waist" value="{{ order.waist }}" required>
+            </div>
 
-    <label for="delivery_date">Delivery Date</label>
-    <input id="delivery_date"
-           type="date"
-           name="delivery_date"
-           value="{{ order.delivery_date }}"
-           required>
+            <div>
+                <label for="hip">Hip</label>
+                <input id="hip" type="number" step="0.1"
+                       name="hip" value="{{ order.hip }}" required>
+            </div>
 
-    <br><br>
+            <div>
+                <label for="shoulder">Shoulder</label>
+                <input id="shoulder" type="number" step="0.1"
+                       name="shoulder" value="{{ order.shoulder }}" required>
+            </div>
 
-    <label for="amount">Amount</label>
-    <input id="amount"
-           type="number"
-           name="amount"
-           value="{{ order.amount }}"
-           required>
+        </div>
 
-    <br><br>
+        <hr>
 
-    <label for="advance_paid">Advance Paid</label>
-    <input id="advance_paid"
-           type="number"
-           name="advance_paid"
-           value="{{ order.advance_paid }}"
-           required>
+        <h2>Payment Information</h2>
 
-    <br><br>
+        <div class="order-form-grid">
 
-    <label for="notes">Notes</label>
-    <textarea id="notes" name="notes">{{ order.notes }}</textarea>
+            <div>
+                <label for="amount">Total Amount (₹)</label>
+                <input id="amount" type="number" step="0.01" min="0"
+                       name="amount" value="{{ order.amount }}" required>
+            </div>
 
-    <br><br>
+            <div>
+                <label for="advance_paid">Advance Paid (₹)</label>
+                <input id="advance_paid" type="number" step="0.01" min="0"
+                       name="advance_paid"
+                       value="{{ order.advance_paid }}" required>
+            </div>
 
-    <button type="submit">
-        Update Order
-    </button>
+        </div>
 
-</form>
+        <hr>
+
+        <h2>Design Details</h2>
+
+        <label for="notes">Notes</label>
+        <textarea id="notes" name="notes" rows="4">{{ order.notes or '' }}</textarea>
+
+        <div class="edit-form-actions">
+            <button type="submit">Save Changes</button>
+            <a href="/orders" class="cancel-link">Cancel</a>
+        </div>
+
+    </form>
+
+</div>
 
 </body>
 </html>

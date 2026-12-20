@@ -1,20 +1,56 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TailorConnect</title>
+    <title>TailorConnect | Tailoring Marketplace</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 
-    <h1>Welcome to TailorConnect</h1>
-    <h3>Digital Marketplace for Tailors</h3>
+    <main class="hero">
+        <div class="hero-content">
+            <p class="eyebrow">YOUR DIGITAL TAILORING PARTNER</p>
 
-    <a href="/register">Register</a>
-    <br><br>
+            <h1>Welcome to TailorConnect</h1>
 
-    <a href="/login">Login</a>
+            <h2>Everything your tailoring business needs, in one place.</h2>
+
+            <p>
+                Manage customer orders, accept tailoring bookings,
+                track deliveries and shop for essential tailoring materials.
+            </p>
+
+            <div class="hero-actions">
+                <a class="btn-primary" href="/register">Get Started</a>
+                <a class="btn-secondary" href="/login">Login</a>
+            </div>
+        </div>
+
+        <div class="hero-features">
+            <div class="feature-card">
+                <h3>01</h3>
+                <h2>Manage Orders</h2>
+                <p>Organise customer orders, measurements and delivery dates.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>02</h3>
+                <h2>Book Services</h2>
+                <p>Let customers request stitching and alteration services.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>03</h3>
+                <h2>Shop Materials</h2>
+                <p>Find essential supplies for your tailoring work.</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        TailorConnect · Connecting customers, tailors and supplies.
+    </footer>
 
 </body>
 </html>
